@@ -2667,7 +2667,7 @@
         async function fetchSantaReplyFromGemini(childName, behaviorReport, uiLang) {
             const savedKey = localStorage.getItem('npd_gemini_api_key') || '';
             const apiKey = savedKey;
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite-preview:generateContent?key=${apiKey}`;
 
             const hasJapaneseChars = /[\u3040-\u309F\u30A0-\u30FF\u4E00-\u9FAF]/.test(behaviorReport);
             const targetLanguage = (uiLang === 'ja' || hasJapaneseChars) ? 'Japanese' : 'English';
@@ -2718,12 +2718,15 @@ Write Santa's JSON response now in ${targetLanguage}.`;
                     parts: [{ text: systemPrompt }]
                 },
                 generationConfig: {
-                    responseMimeType: "application/json"
+                    responseMimeType: "application/json",
+                    thinkingConfig: {
+                        thinkingLevel: "minimal"
+                    }
                 }
             };
 
-            const maxRetries = 4;
-            let delay = 1000;
+            const maxRetries = 2;
+            let delay = 2000;
 
             for (let attempt = 0; attempt <= maxRetries; attempt++) {
                 try {
@@ -2737,9 +2740,18 @@ Write Santa's JSON response now in ${targetLanguage}.`;
                         if ((response.status === 400 || response.status === 401 || response.status === 403) && !apiKey) {
                             const authErr = new Error("MISSING_EXTERNAL_KEY");
                             authErr.isAuthError = true;
+                            authErr.noRetry = true;
                             throw authErr;
                         }
-                        throw new Error(`HTTP status ${response.status}`);
+                        const httpErr = new Error(`HTTP status ${response.status}`);
+                        httpErr.status = response.status;
+                        if (response.status === 429) {
+                            httpErr.isRateLimitError = true;
+                            httpErr.noRetry = true;
+                        } else if (response.status >= 400 && response.status < 500) {
+                            httpErr.noRetry = true;
+                        }
+                        throw httpErr;
                     }
 
                     const result = await response.json();
@@ -2751,10 +2763,11 @@ Write Santa's JSON response now in ${targetLanguage}.`;
                         throw new Error("Empty response from North Pole");
                     }
                 } catch (err) {
-                    if (err.isAuthError || attempt === maxRetries) {
+                    if (err.isAuthError || err.noRetry || attempt === maxRetries) {
                         throw err;
                     }
-                    await new Promise(res => setTimeout(res, delay));
+                    const jitter = Math.floor(Math.random() * 500);
+                    await new Promise(res => setTimeout(res, delay + jitter));
                     delay *= 2;
                 }
             }
@@ -2865,12 +2878,35 @@ Write Santa's JSON response now in ${targetLanguage}.`;
             return delivered.length;
         }
 
+        const INFLIGHT_MAX_AGE_MS = 15 * 60 * 1000;
+        const INFLIGHT_MAX_RECOVERY_ATTEMPTS = 2;
+        const INFLIGHT_MIN_RETRY_COOLDOWN_MS = 30 * 1000;
+
         async function recoverStaleInflightRequests() {
             const inflight = loadInflightRequests();
             if (inflight.length === 0) return;
 
+            const now = Date.now();
             for (const req of inflight) {
                 if (activeInflightIds.has(req.id)) continue;
+
+                const ageMs = now - (req.timestamp || now);
+                const priorAttempts = Number(req.recoveryAttempts || 0);
+                if (ageMs > INFLIGHT_MAX_AGE_MS || priorAttempts >= INFLIGHT_MAX_RECOVERY_ATTEMPTS) {
+                    removeInflightRequest(req.id);
+                    renderLetterboxBadge();
+                    continue;
+                }
+                if (req.lastRecoveryAt && (now - req.lastRecoveryAt) < INFLIGHT_MIN_RETRY_COOLDOWN_MS) {
+                    continue;
+                }
+
+                const nextAttempts = priorAttempts + 1;
+                addInflightRequest({
+                    ...req,
+                    recoveryAttempts: nextAttempts,
+                    lastRecoveryAt: now
+                });
                 activeInflightIds.add(req.id);
 
                 fetchSantaReplyFromGemini(req.childName, req.report, req.lang)
@@ -2895,7 +2931,7 @@ Write Santa's JSON response now in ${targetLanguage}.`;
                     })
                     .catch(err => {
                         activeInflightIds.delete(req.id);
-                        if (err && err.isAuthError) {
+                        if ((err && (err.isAuthError || err.isRateLimitError || err.noRetry)) || nextAttempts >= INFLIGHT_MAX_RECOVERY_ATTEMPTS) {
                             removeInflightRequest(req.id);
                             renderLetterboxBadge();
                         }
