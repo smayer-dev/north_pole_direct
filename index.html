@@ -293,12 +293,13 @@
 
         <!-- Header Banner & Live Workshop Status -->
         <header class="text-center mb-5">
-            <div
-                class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-evergreen-950/85 border border-emerald-400/30 text-emerald-200 text-xs font-medium mb-2.5 shadow-md">
-                <span class="relative flex h-2.5 w-2.5">
-                    <span
+            <div id="liveStatusPill"
+                class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-evergreen-950/85 border border-emerald-400/30 text-emerald-200 text-xs font-medium mb-2.5 shadow-md transition-colors duration-300">
+                <span class="relative flex h-2.5 w-2.5 flex-shrink-0">
+                    <span id="liveStatusPing"
                         class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                    <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400"></span>
+                    <span id="liveStatusDot"
+                        class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400"></span>
                 </span>
                 <span id="liveStatusText">North Pole Workshop: Online • Santa is at his desk</span>
             </div>
@@ -341,6 +342,39 @@
                 <div class="flex-grow" id="notificationText"></div>
                 <button type="button" onclick="hideNotification()"
                     class="text-gold-300 hover:text-white font-bold px-1.5 rounded-lg cursor-pointer">✕</button>
+            </div>
+
+            <!-- Arrived Sealed Mail Banner (Shown when unopened letters are waiting in Letterbox) -->
+            <div id="mailArrivedBanner"
+                class="hidden mb-4 p-3.5 rounded-2xl bg-gradient-to-r from-burgundy-900/95 via-evergreen-900/95 to-burgundy-900/95 border border-gold-400/70 text-gold-200 shadow-xl shadow-gold-500/10 flex items-center justify-between gap-3 animate-letter-reveal">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="text-2xl leading-none animate-magic-pulse flex-shrink-0">📬</span>
+                    <div class="min-w-0">
+                        <p id="mailArrivedTitle" class="text-xs sm:text-sm font-bold text-gold-300 leading-snug">
+                            A Letter from Santa Arrived!
+                        </p>
+                        <p id="mailArrivedSub" class="text-[11px] text-emerald-100/85 truncate">
+                            Tap to break the gold wax seal
+                        </p>
+                    </div>
+                </div>
+                <button type="button" id="openArrivedMailBtn"
+                    class="flex-shrink-0 px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-evergreen-950 font-bold text-xs shadow-md transition active:scale-95 cursor-pointer">
+                    Open ✨
+                </button>
+            </div>
+
+            <!-- In-Transit Mail Pill (Shown when a delayed reply is on its way) -->
+            <div id="inTransitBanner"
+                class="hidden mb-4 px-3.5 py-2.5 rounded-2xl bg-evergreen-950/85 border border-gold-400/35 text-emerald-100 text-xs flex items-center justify-between gap-2 shadow-md">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span class="text-base leading-none flex-shrink-0">🛷</span>
+                    <span id="inTransitText" class="truncate">Santa’s reply is on its way to your Letterbox…</span>
+                </div>
+                <button type="button" id="inTransitLetterboxBtn"
+                    class="flex-shrink-0 text-[11px] font-semibold text-gold-300 hover:text-white underline underline-offset-2 cursor-pointer">
+                    Letterbox
+                </button>
             </div>
 
             <!-- 1. KID-IMMERSIVE WORKSHOP MESSENGER PANEL -->
@@ -499,6 +533,50 @@
                         class="text-[11px] sm:text-xs text-gold-300/90 bg-evergreen-950/65 border border-gold-400/25 rounded-2xl px-3 py-2 leading-snug">
                         ✨ Tap anywhere to send magic sparkles to Santa’s sleigh!
                     </p>
+
+                    <!-- Discreet Parent Escape Hatch: Stash to Letterbox -->
+                    <div id="stashWaitWrapper" class="pt-1">
+                        <button type="button" id="stashWaitBtn"
+                            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-evergreen-950/75 hover:bg-evergreen-800/90 border border-gold-400/25 text-emerald-200/85 hover:text-gold-200 text-[11px] font-semibold transition active:scale-95 cursor-pointer">
+                            <span>📬</span>
+                            <span id="stashWaitBtnText">Check Letterbox Later</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2.2. DELAYED MAILBOX CONFIRMATION PANEL -->
+            <section id="delayedConfirmationPanel"
+                class="hidden animate-letter-reveal bg-evergreen-900/90 backdrop-blur-md border border-gold-400/45 rounded-3xl p-6 sm:p-7 text-center shadow-2xl">
+                <div class="max-w-xs mx-auto space-y-4">
+                    <div
+                        class="w-16 h-16 mx-auto rounded-full bg-gradient-to-b from-burgundy-800 to-burgundy-950 border-2 border-gold-400/80 flex items-center justify-center text-3xl shadow-lg">
+                        📮
+                    </div>
+                    <div class="space-y-1.5">
+                        <h2 id="delayedConfirmTitle"
+                            class="font-festive text-lg sm:text-xl font-bold text-gold-300 leading-snug">
+                            Dropped in Santa’s Mailbox!
+                        </h2>
+                        <p id="delayedConfirmBody" class="text-xs sm:text-sm text-emerald-100/90 leading-relaxed">
+                            Santa is away from his desk right now. He’ll read your note and send a sealed letter to your Letterbox in a couple of minutes!
+                        </p>
+                    </div>
+                    <div
+                        class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-evergreen-950/80 border border-gold-400/30 text-gold-300 text-[11px] font-semibold">
+                        <span>✨</span>
+                        <span id="delayedConfirmHint">Safe to close or switch tabs — check back soon!</span>
+                    </div>
+                    <div class="pt-2 flex items-center justify-center gap-2.5 flex-wrap">
+                        <button type="button" id="delayedOpenLetterboxBtn"
+                            class="px-4 py-2 rounded-2xl bg-gold-500 hover:bg-gold-400 text-evergreen-950 font-bold text-xs shadow-md transition active:scale-95 cursor-pointer">
+                            📬 Letterbox
+                        </button>
+                        <button type="button" id="delayedBackBtn"
+                            class="px-4 py-2 rounded-2xl bg-evergreen-950/85 hover:bg-evergreen-800 text-emerald-100 border border-gold-400/30 font-semibold text-xs transition active:scale-95 cursor-pointer">
+                            Back
+                        </button>
+                    </div>
                 </div>
             </section>
 
@@ -648,31 +726,83 @@
         </footer>
     </div>
 
-    <!-- Discreet Parent-Only API Key Modal (For External Hosting / Smartphone Use) -->
+    <!-- Discreet Parent-Only Settings & Override Modal -->
     <div id="apiKeyModal"
-        class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
+        role="dialog" aria-modal="true" aria-labelledby="parentSettingsModalTitle">
         <div
-            class="w-full max-w-sm bg-evergreen-900 border border-gold-400/40 rounded-3xl p-5 shadow-2xl text-emerald-100 space-y-4">
+            class="w-full max-w-sm max-h-[88vh] overflow-y-auto bg-evergreen-900 border border-gold-400/40 rounded-3xl p-5 shadow-2xl text-emerald-100 space-y-4">
             <div class="flex items-center justify-between border-b border-gold-400/20 pb-2.5">
-                <h3 class="text-sm font-bold text-gold-300">Parent Setup • External Hosting</h3>
-                <button type="button" id="closeKeyModalBtn"
+                <h3 id="parentSettingsModalTitle" class="text-sm font-bold text-gold-300">Parent Controls &amp; Setup</h3>
+                <button type="button" id="closeKeyModalBtn" aria-label="Close"
                     class="text-gold-300 hover:text-white text-sm font-bold px-2 py-0.5 rounded-lg cursor-pointer">✕</button>
             </div>
-            <p class="text-xs text-emerald-200/85 leading-relaxed">
-                Inside this preview, Santa’s connection works automatically. If you host this file on your own website
-                to use on your phone, paste a free <strong>Google AI Studio (Gemini) API Key</strong> below (saved only
-                on this device):
-            </p>
-            <div>
+
+            <!-- Santa Status Override -->
+            <div class="space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-bold text-gold-300">Santa’s Workshop Status</span>
+                    <span id="parentCurrentStatusChip"
+                        class="text-[10px] px-2 py-0.5 rounded-full bg-evergreen-950/90 border border-gold-400/25 text-emerald-200/90"></span>
+                </div>
+                <div class="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-evergreen-950/90 border border-gold-400/25"
+                    role="group" aria-label="Santa Status Override">
+                    <button type="button" data-status-override="auto"
+                        class="parent-status-btn py-1.5 rounded-xl text-xs font-bold transition cursor-pointer">Auto</button>
+                    <button type="button" data-status-override="online"
+                        class="parent-status-btn py-1.5 rounded-xl text-xs font-bold transition cursor-pointer">Online</button>
+                    <button type="button" data-status-override="offline"
+                        class="parent-status-btn py-1.5 rounded-xl text-xs font-bold transition cursor-pointer">Away</button>
+                </div>
+                <p class="text-[11px] text-emerald-200/70 leading-snug">
+                    Auto toggles realistically by local time (mostly online during the day, away more at night).
+                </p>
+            </div>
+
+            <!-- Delivery Timing Override -->
+            <div class="space-y-2 pt-2 border-t border-gold-400/15">
+                <span class="block text-xs font-bold text-gold-300">Reply Delivery Mode</span>
+                <div class="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-evergreen-950/90 border border-gold-400/25"
+                    role="group" aria-label="Reply Delivery Mode">
+                    <button type="button" data-delivery-override="auto"
+                        class="parent-delivery-btn py-1.5 rounded-xl text-[11px] font-bold transition cursor-pointer">Auto</button>
+                    <button type="button" data-delivery-override="live"
+                        class="parent-delivery-btn py-1.5 rounded-xl text-[11px] font-bold transition cursor-pointer">Live (~35s)</button>
+                    <button type="button" data-delivery-override="delayed"
+                        class="parent-delivery-btn py-1.5 rounded-xl text-[11px] font-bold transition cursor-pointer">2–3 min</button>
+                </div>
+                <p class="text-[11px] text-emerald-200/70 leading-snug">
+                    Auto uses Live when Santa is online and 2–3 min Letterbox delivery when Santa is away.
+                </p>
+            </div>
+
+            <!-- Pending Deliveries Helper (Visible only when letters are in transit) -->
+            <div id="parentPendingBox"
+                class="hidden p-3 rounded-2xl bg-evergreen-950/85 border border-gold-400/35 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                    <p id="parentPendingLabel" class="text-xs font-semibold text-gold-200 truncate"></p>
+                    <p class="text-[10px] text-emerald-200/70">Release immediately to Letterbox</p>
+                </div>
+                <button type="button" id="deliverNowBtn"
+                    class="flex-shrink-0 px-3 py-1.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-evergreen-950 font-bold text-xs shadow cursor-pointer">
+                    Deliver Now
+                </button>
+            </div>
+
+            <!-- Gemini API Key Setup -->
+            <div class="space-y-2 pt-2 border-t border-gold-400/20">
+                <span class="block text-xs font-bold text-gold-300">External Hosting • Gemini API Key</span>
+                <p class="text-[11px] text-emerald-200/80 leading-relaxed">
+                    Paste a free <strong>Google AI Studio (Gemini) API Key</strong> below (saved only on this device):
+                </p>
                 <input type="password" id="parentApiKeyInput" placeholder="AIzaSy..."
                     class="w-full px-3.5 py-2.5 rounded-2xl bg-evergreen-950/90 border border-gold-400/30 text-white text-xs placeholder-emerald-400/40 focus:outline-none focus:ring-2 focus:ring-gold-400">
-            </div>
-            <div class="flex items-center justify-end gap-2 pt-1">
-                <button type="button" id="clearApiKeyBtn"
-                    class="px-3 py-2 rounded-xl text-xs text-emerald-300 hover:text-white cursor-pointer">Clear</button>
-                <button type="button" id="saveApiKeyBtn"
-                    class="px-4 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-evergreen-950 font-bold text-xs shadow cursor-pointer">Save
-                    Key</button>
+                <div class="flex items-center justify-end gap-2 pt-1">
+                    <button type="button" id="clearApiKeyBtn"
+                        class="px-3 py-2 rounded-xl text-xs text-emerald-300 hover:text-white cursor-pointer">Clear Key</button>
+                    <button type="button" id="saveApiKeyBtn"
+                        class="px-4 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-evergreen-950 font-bold text-xs shadow cursor-pointer">Save Settings</button>
+                </div>
             </div>
         </div>
     </div>
@@ -1056,7 +1186,35 @@
                 letterboxNotePrefix: "Sent to Santa: ",
                 toneCelebrate: "✨ Celebrate",
                 toneGentle: "🌙 Gentle",
-                toneCheckin: "✉️ Check-In"
+                toneCheckin: "✉️ Check-In",
+                statusAwayReasons: {
+                    reindeer: "North Pole Workshop: Away • Santa is feeding the reindeer 🦌",
+                    cocoa: "North Pole Workshop: Away • Santa is having cocoa with Mrs. Claus ☕",
+                    toys: "North Pole Workshop: Away • Santa is inspecting the toy sleigh 🚂",
+                    resting: "North Pole Workshop: Away • Santa is resting for the big night 🌙",
+                    sleigh: "North Pole Workshop: Away • Santa is checking the sleigh under the aurora ✨"
+                },
+                sendBtnDelayedText: "Drop in Santa’s Mailbox",
+                delayedStep1Title: "Flying to Santa’s Mailbox...",
+                delayedStep1Sub: "Routing via Elf-Express Sleigh Post",
+                delayedStep2Title: "Placing note on Santa’s desk...",
+                delayedStep2Sub: "Tucking it safely by the fireplace",
+                stashWaitBtnText: "Check Letterbox Later",
+                delayedConfirmTitle: "Dropped in Santa’s Mailbox!",
+                delayedConfirmBodyOffline: "Santa is away from his desk right now. He’ll read your note soon and send a sealed letter to your Letterbox in 2–3 minutes!",
+                delayedConfirmBodyDelayed: "Your note is safely on Santa’s desk! He’ll write back and drop a sealed letter in your Letterbox in 2–3 minutes.",
+                delayedConfirmHint: "Safe to close or switch tabs — check back soon!",
+                delayedOpenLetterbox: "📬 Open Letterbox",
+                delayedBack: "Back",
+                mailArrivedTitle: "A Letter from Santa Arrived!",
+                mailArrivedTitleMultiple: "{n} New Letters from Santa!",
+                mailArrivedSub: "Tap to break the gold wax seal",
+                openArrivedMailBtn: "Open ✨",
+                inTransitText: "Santa’s reply is on its way to your Letterbox…",
+                inTransitCardTitle: "On its way from the North Pole…",
+                inTransitCardSub: "Santa is preparing a sealed letter for {name}. Check back in a moment!",
+                letterboxSealedBadge: "✨ New • Tap to Open",
+                letterboxNewBadge: "New!"
             },
             ja: {
                 soundOn: "おと あり",
@@ -1130,7 +1288,35 @@
                 letterboxNotePrefix: "おくった メッセージ：",
                 toneCelebrate: "✨ おいわい",
                 toneGentle: "🌙 やさしく",
-                toneCheckin: "✉️ おたより"
+                toneCheckin: "✉️ おたより",
+                statusAwayReasons: {
+                    reindeer: "ほっきょく こうぼう：おでかけ中 • トナカイに ごはんを あげているよ 🦌",
+                    cocoa: "ほっきょく こうぼう：きゅうけい中 • あったかい ココアを のんでいるよ ☕",
+                    toys: "ほっきょく こうぼう：おしごと中 • おもちゃの そりを チェックしているよ 🚂",
+                    resting: "ほっきょく こうぼう：おやすみ中 • クリスマスに むけて ねんねしているよ 🌙",
+                    sleigh: "ほっきょく こうぼう：おでかけ中 • オーロラの したで そりを みてくるよ ✨"
+                },
+                sendBtnDelayedText: "サンタさんの ポストに いれる",
+                delayedStep1Title: "ほっきょくの ポストへ おとどけちゅう...",
+                delayedStep1Sub: "こびとさんの ゆうびんそりで はこんでいるよ",
+                delayedStep2Title: "サンタさんの つくえに おいたよ...",
+                delayedStep2Sub: "だんろの よこに だいじに おいておいたよ",
+                stashWaitBtnText: "あとで おてがみばこで みる",
+                delayedConfirmTitle: "サンタさんの ポストに とどいたよ！",
+                delayedConfirmBodyOffline: "いま サンタさんは つくえから はなれているよ。2〜3ぷん くらいで おへんじが おてがみばこに とどくから まっててね！",
+                delayedConfirmBodyDelayed: "サンタさんの つくえに しっかり とどいたよ！2〜3ぷん くらいで きんいろスタンプの おてがみが おてがみばこに とどくよ。",
+                delayedConfirmHint: "がめんを とじても だいじょうぶ！あとで また ひらいてね",
+                delayedOpenLetterbox: "📬 おてがみばこ",
+                delayedBack: "もどる",
+                mailArrivedTitle: "サンタさんから おてがみが とどいたよ！",
+                mailArrivedTitleMultiple: "あたらしい おてがみが {n}つう とどいたよ！",
+                mailArrivedSub: "タップして きんいろの スタンプを あけよう",
+                openArrivedMailBtn: "あける ✨",
+                inTransitText: "サンタさんの おへんじが おてがみばこに むかっているよ…",
+                inTransitCardTitle: "ほっきょくから おとどけちゅう…",
+                inTransitCardSub: "{name}への おてがみを じゅんびしているよ。もうすこし まっててね！",
+                letterboxSealedBadge: "✨ あたらしい・タップしてあける",
+                letterboxNewBadge: "新着!"
             }
         };
 
@@ -1140,7 +1326,16 @@
 
         const STAR_COUNT_KEY = 'npd_star_count';
         const LETTER_HISTORY_KEY = 'npd_letter_history';
+        const PENDING_DELIVERIES_KEY = 'npd_pending_deliveries';
+        const INFLIGHT_REQUESTS_KEY = 'npd_inflight_requests';
+        const PARENT_OVERRIDES_KEY = 'npd_parent_overrides';
+        const SANTA_STATUS_CACHE_KEY = 'npd_santa_status_cache';
         const MAX_LETTER_HISTORY = 50;
+        const DELAYED_DELIVERY_MIN_MS = 120000; // 2 minutes
+        const DELAYED_DELIVERY_MAX_MS = 180000; // 3 minutes
+
+        const DAY_AWAY_REASONS = ['reindeer', 'cocoa', 'toys'];
+        const NIGHT_AWAY_REASONS = ['resting', 'sleigh', 'reindeer'];
 
         function prefersReducedMotion() {
             return Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -1177,10 +1372,8 @@
             }
         }
 
-        function saveLetterHistoryEntry(entry) {
-            const history = loadLetterHistory();
-            history.unshift(entry);
-            const trimmed = history.slice(0, MAX_LETTER_HISTORY);
+        function writeLetterHistory(entries) {
+            const trimmed = entries.slice(0, MAX_LETTER_HISTORY);
             try {
                 localStorage.setItem(LETTER_HISTORY_KEY, JSON.stringify(trimmed));
             } catch (e) {
@@ -1189,12 +1382,196 @@
             return trimmed;
         }
 
+        function saveLetterHistoryEntry(entry) {
+            const history = loadLetterHistory().filter(item => item.id !== entry.id);
+            history.unshift(entry);
+            return writeLetterHistory(history);
+        }
+
+        function markLetterOpenedInHistory(entryId) {
+            const history = loadLetterHistory();
+            let updatedEntry = null;
+            const next = history.map(item => {
+                if (item.id !== entryId) return item;
+                updatedEntry = { ...item, sealed: false, starAwarded: item.starAwarded || Boolean(item.awardStar) };
+                return updatedEntry;
+            });
+            if (updatedEntry) {
+                writeLetterHistory(next);
+            }
+            return updatedEntry;
+        }
+
         function clearLetterHistory() {
             try {
                 localStorage.removeItem(LETTER_HISTORY_KEY);
             } catch (e) {
                 // Ignore storage errors
             }
+        }
+
+        function loadPendingDeliveries() {
+            try {
+                const raw = localStorage.getItem(PENDING_DELIVERIES_KEY);
+                if (!raw) return [];
+                const parsed = JSON.parse(raw);
+                if (!Array.isArray(parsed)) return [];
+                return parsed.filter(item => item && typeof item === 'object' && typeof item.reply === 'string' && Number.isFinite(item.deliverAt));
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function writePendingDeliveries(items) {
+            try {
+                if (items.length === 0) {
+                    localStorage.removeItem(PENDING_DELIVERIES_KEY);
+                } else {
+                    localStorage.setItem(PENDING_DELIVERIES_KEY, JSON.stringify(items));
+                }
+            } catch (e) {
+                // Ignore storage quota errors
+            }
+            return items;
+        }
+
+        function upsertPendingDelivery(item) {
+            const list = loadPendingDeliveries().filter(existing => existing.id !== item.id);
+            list.unshift(item);
+            return writePendingDeliveries(list);
+        }
+
+        function removePendingDelivery(id) {
+            const list = loadPendingDeliveries().filter(existing => existing.id !== id);
+            return writePendingDeliveries(list);
+        }
+
+        function loadInflightRequests() {
+            try {
+                const raw = localStorage.getItem(INFLIGHT_REQUESTS_KEY);
+                if (!raw) return [];
+                const parsed = JSON.parse(raw);
+                if (!Array.isArray(parsed)) return [];
+                return parsed.filter(item => item && typeof item === 'object' && typeof item.id === 'string' && typeof item.report === 'string');
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function writeInflightRequests(items) {
+            try {
+                if (items.length === 0) {
+                    localStorage.removeItem(INFLIGHT_REQUESTS_KEY);
+                } else {
+                    localStorage.setItem(INFLIGHT_REQUESTS_KEY, JSON.stringify(items));
+                }
+            } catch (e) {
+                // Ignore storage errors
+            }
+            return items;
+        }
+
+        function addInflightRequest(req) {
+            const list = loadInflightRequests().filter(existing => existing.id !== req.id);
+            list.unshift(req);
+            return writeInflightRequests(list);
+        }
+
+        function removeInflightRequest(id) {
+            const list = loadInflightRequests().filter(existing => existing.id !== id);
+            return writeInflightRequests(list);
+        }
+
+        function loadParentOverrides() {
+            try {
+                const raw = localStorage.getItem(PARENT_OVERRIDES_KEY);
+                if (!raw) return { statusOverride: 'auto', deliveryOverride: 'auto' };
+                const parsed = JSON.parse(raw);
+                const validStatus = ['auto', 'online', 'offline'];
+                const validDelivery = ['auto', 'live', 'delayed'];
+                return {
+                    statusOverride: validStatus.includes(parsed?.statusOverride) ? parsed.statusOverride : 'auto',
+                    deliveryOverride: validDelivery.includes(parsed?.deliveryOverride) ? parsed.deliveryOverride : 'auto'
+                };
+            } catch (e) {
+                return { statusOverride: 'auto', deliveryOverride: 'auto' };
+            }
+        }
+
+        function saveParentOverrides(overrides) {
+            const clean = {
+                statusOverride: ['auto', 'online', 'offline'].includes(overrides.statusOverride) ? overrides.statusOverride : 'auto',
+                deliveryOverride: ['auto', 'live', 'delayed'].includes(overrides.deliveryOverride) ? overrides.deliveryOverride : 'auto'
+            };
+            try {
+                localStorage.setItem(PARENT_OVERRIDES_KEY, JSON.stringify(clean));
+            } catch (e) {
+                // Ignore storage errors
+            }
+            return clean;
+        }
+
+        function pickRandomAwayReason() {
+            const hour = new Date().getHours();
+            const isNight = hour >= 21 || hour < 7;
+            const pool = isNight ? NIGHT_AWAY_REASONS : DAY_AWAY_REASONS;
+            return pool[Math.floor(Math.random() * pool.length)];
+        }
+
+        function getAutoSantaStatus() {
+            const now = Date.now();
+            try {
+                const raw = localStorage.getItem(SANTA_STATUS_CACHE_KEY);
+                if (raw) {
+                    const cached = JSON.parse(raw);
+                    if (cached && typeof cached.online === 'boolean' && Number.isFinite(cached.expiresAt) && cached.expiresAt > now) {
+                        return cached;
+                    }
+                }
+            } catch (e) {
+                // Regenerate below
+            }
+
+            const hour = new Date().getHours();
+            const isNight = hour >= 21 || hour < 7;
+            // Daytime: ~78% online; Late night: ~25% online
+            const onlineProb = isNight ? 0.25 : 0.78;
+            const online = Math.random() < onlineProb;
+            const reason = online ? 'at_desk' : pickRandomAwayReason();
+            // Sticky for 30 to 50 minutes so refreshes feel believable
+            const ttlMs = (30 + Math.floor(Math.random() * 21)) * 60 * 1000;
+            const status = { online, reason, expiresAt: now + ttlMs };
+            try {
+                localStorage.setItem(SANTA_STATUS_CACHE_KEY, JSON.stringify(status));
+            } catch (e) {
+                // Ignore storage errors
+            }
+            return status;
+        }
+
+        function getEffectiveSantaStatus() {
+            const overrides = loadParentOverrides();
+            if (overrides.statusOverride === 'online') {
+                return { online: true, reason: 'at_desk', overridden: true };
+            }
+            if (overrides.statusOverride === 'offline') {
+                const cached = getAutoSantaStatus();
+                const reason = cached.online ? pickRandomAwayReason() : cached.reason;
+                return { online: false, reason, overridden: true };
+            }
+            const auto = getAutoSantaStatus();
+            return { online: auto.online, reason: auto.reason, overridden: false };
+        }
+
+        function getEffectiveDeliveryMode() {
+            const overrides = loadParentOverrides();
+            if (overrides.deliveryOverride === 'live') return 'live';
+            if (overrides.deliveryOverride === 'delayed') return 'delayed';
+            return getEffectiveSantaStatus().online ? 'live' : 'delayed';
+        }
+
+        function getRandomDelayedMs() {
+            return DELAYED_DELIVERY_MIN_MS + Math.floor(Math.random() * (DELAYED_DELIVERY_MAX_MS - DELAYED_DELIVERY_MIN_MS + 1));
         }
 
         function formatChildGreetingName(name, lang) {
@@ -1206,8 +1583,28 @@
         }
 
         // DOM Elements
+        const liveStatusPill = document.getElementById('liveStatusPill');
+        const liveStatusPing = document.getElementById('liveStatusPing');
+        const liveStatusDot = document.getElementById('liveStatusDot');
+        const liveStatusText = document.getElementById('liveStatusText');
+        const mailArrivedBanner = document.getElementById('mailArrivedBanner');
+        const mailArrivedTitle = document.getElementById('mailArrivedTitle');
+        const mailArrivedSub = document.getElementById('mailArrivedSub');
+        const openArrivedMailBtn = document.getElementById('openArrivedMailBtn');
+        const inTransitBanner = document.getElementById('inTransitBanner');
+        const inTransitText = document.getElementById('inTransitText');
+        const inTransitLetterboxBtn = document.getElementById('inTransitLetterboxBtn');
+
         const messengerPanel = document.getElementById('messengerPanel');
         const transmissionPanel = document.getElementById('transmissionPanel');
+        const stashWaitWrapper = document.getElementById('stashWaitWrapper');
+        const stashWaitBtn = document.getElementById('stashWaitBtn');
+        const delayedConfirmationPanel = document.getElementById('delayedConfirmationPanel');
+        const delayedConfirmTitle = document.getElementById('delayedConfirmTitle');
+        const delayedConfirmBody = document.getElementById('delayedConfirmBody');
+        const delayedConfirmHint = document.getElementById('delayedConfirmHint');
+        const delayedOpenLetterboxBtn = document.getElementById('delayedOpenLetterboxBtn');
+        const delayedBackBtn = document.getElementById('delayedBackBtn');
         const sealedEnvelopePanel = document.getElementById('sealedEnvelopePanel');
         const sealedEnvelopeCard = document.getElementById('sealedEnvelopeCard');
         const breakSealBtn = document.getElementById('breakSealBtn');
@@ -1264,6 +1661,9 @@
         let activeLetterboxEntry = null;
         let confirmResetStarsPending = false;
         let confirmClearHistoryPending = false;
+        let activeLiveSession = null; // { id, cancelled, forceFinish }
+        const activeInflightIds = new Set();
+        let lastDelayedConfirmWasOffline = true;
 
         function showNotification(message) {
             const box = document.getElementById('notificationBox');
@@ -1430,14 +1830,93 @@
             renderStarJarModalContent();
         });
 
-        function renderLetterboxBadge() {
-            const history = loadLetterHistory();
-            if (history.length > 0) {
-                letterboxCountBadge.textContent = String(history.length);
-                letterboxCountBadge.classList.remove('hidden');
+        function renderSantaStatusUI() {
+            const t = I18N[currentLang];
+            const status = getEffectiveSantaStatus();
+            const mode = getEffectiveDeliveryMode();
+
+            if (status.online) {
+                liveStatusPill.className = 'inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-evergreen-950/85 border border-emerald-400/30 text-emerald-200 text-xs font-medium mb-2.5 shadow-md transition-colors duration-300';
+                liveStatusPing.className = 'animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75';
+                liveStatusDot.className = 'relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400';
+                liveStatusText.textContent = t.liveStatus;
             } else {
-                letterboxCountBadge.classList.add('hidden');
+                liveStatusPill.className = 'inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-evergreen-950/90 border border-gold-400/45 text-gold-200 text-xs font-medium mb-2.5 shadow-md transition-colors duration-300';
+                liveStatusPing.className = 'hidden';
+                liveStatusDot.className = 'relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-400 shadow-sm shadow-amber-400/70';
+                liveStatusText.textContent = (t.statusAwayReasons && t.statusAwayReasons[status.reason])
+                    || t.statusAwayReasons.reindeer;
             }
+
+            document.getElementById('sendBtnText').textContent = mode === 'delayed'
+                ? t.sendBtnDelayedText
+                : t.sendBtnText;
+        }
+
+        function getSealedLetters() {
+            return loadLetterHistory().filter(entry => entry.sealed === true);
+        }
+
+        function getInTransitCount() {
+            return loadPendingDeliveries().length + loadInflightRequests().length;
+        }
+
+        function renderMailBanners() {
+            const t = I18N[currentLang];
+            const sealed = getSealedLetters();
+            const inTransit = getInTransitCount();
+            const onMessenger = !messengerPanel.classList.contains('hidden');
+
+            if (sealed.length > 0 && onMessenger) {
+                mailArrivedTitle.textContent = sealed.length === 1
+                    ? t.mailArrivedTitle
+                    : t.mailArrivedTitleMultiple.replace('{n}', String(sealed.length));
+                mailArrivedSub.textContent = t.mailArrivedSub;
+                openArrivedMailBtn.textContent = t.openArrivedMailBtn;
+                mailArrivedBanner.classList.remove('hidden');
+                inTransitBanner.classList.add('hidden');
+            } else {
+                mailArrivedBanner.classList.add('hidden');
+                if (inTransit > 0 && onMessenger) {
+                    inTransitText.textContent = t.inTransitText;
+                    inTransitLetterboxBtn.textContent = t.letterboxBtnLabel;
+                    inTransitBanner.classList.remove('hidden');
+                } else {
+                    inTransitBanner.classList.add('hidden');
+                }
+            }
+        }
+
+        function renderLetterboxBadge(animate = false) {
+            const t = I18N[currentLang];
+            const history = loadLetterHistory();
+            const sealedCount = getSealedLetters().length;
+            const inTransitCount = getInTransitCount();
+
+            if (sealedCount > 0) {
+                letterboxCountBadge.textContent = sealedCount === 1 ? t.letterboxNewBadge : `${sealedCount} ${t.letterboxNewBadge}`;
+                letterboxCountBadge.className = 'px-1.5 py-0.5 rounded-full bg-gold-400 border border-gold-300 text-evergreen-950 text-[10px] font-extrabold leading-none shadow-sm';
+                letterboxBtn.classList.add('border-gold-400/80', 'shadow-gold-500/20');
+            } else if (inTransitCount > 0) {
+                letterboxCountBadge.textContent = history.length > 0 ? `${history.length} • 🛷` : '🛷';
+                letterboxCountBadge.className = 'px-1.5 py-0.5 rounded-full bg-burgundy-800/90 border border-gold-400/45 text-gold-200 text-[10px] font-bold leading-none';
+                letterboxBtn.classList.remove('border-gold-400/80', 'shadow-gold-500/20');
+            } else if (history.length > 0) {
+                letterboxCountBadge.textContent = String(history.length);
+                letterboxCountBadge.className = 'px-1.5 py-0.5 rounded-full bg-burgundy-800/90 border border-gold-400/35 text-gold-200 text-[11px] font-bold leading-none';
+                letterboxBtn.classList.remove('border-gold-400/80', 'shadow-gold-500/20');
+            } else {
+                letterboxCountBadge.className = 'hidden px-1.5 py-0.5 rounded-full bg-burgundy-800/90 border border-gold-400/35 text-gold-200 text-[11px] font-bold leading-none';
+                letterboxBtn.classList.remove('border-gold-400/80', 'shadow-gold-500/20');
+            }
+
+            if (animate && !prefersReducedMotion()) {
+                letterboxBtn.classList.remove('badge-pop');
+                void letterboxBtn.offsetWidth;
+                letterboxBtn.classList.add('badge-pop');
+            }
+
+            renderMailBanners();
         }
 
         function getToneBadgeText(tone, t) {
@@ -1449,9 +1928,42 @@
         function renderLetterboxList() {
             const t = I18N[currentLang];
             const history = loadLetterHistory();
+            const pending = loadPendingDeliveries();
+            const inflight = loadInflightRequests();
+            const inTransitItems = [...pending, ...inflight];
             letterboxListView.replaceChildren();
 
-            if (history.length === 0) {
+            if (inTransitItems.length > 0) {
+                inTransitItems.forEach(item => {
+                    const card = document.createElement('div');
+                    card.className = 'w-full text-left p-3.5 rounded-2xl bg-evergreen-950/60 border border-dashed border-gold-400/45 space-y-1';
+
+                    const topRow = document.createElement('div');
+                    topRow.className = 'flex items-center justify-between gap-2';
+
+                    const titleEl = document.createElement('span');
+                    titleEl.className = 'text-xs sm:text-sm font-bold text-gold-300 flex items-center gap-1.5';
+                    titleEl.textContent = `🛷 ${t.inTransitCardTitle}`;
+
+                    const pill = document.createElement('span');
+                    pill.className = 'px-2 py-0.5 rounded-full bg-gold-500/15 border border-gold-400/35 text-[10px] font-semibold text-gold-200 flex-shrink-0';
+                    pill.textContent = '✨';
+
+                    topRow.appendChild(titleEl);
+                    topRow.appendChild(pill);
+
+                    const subEl = document.createElement('p');
+                    subEl.className = 'text-xs text-emerald-200/80 leading-relaxed';
+                    const displayName = formatChildGreetingName(item.childName || savedChildName || '', item.lang || currentLang);
+                    subEl.textContent = t.inTransitCardSub.replace('{name}', displayName || 'you');
+
+                    card.appendChild(topRow);
+                    card.appendChild(subEl);
+                    letterboxListView.appendChild(card);
+                });
+            }
+
+            if (history.length === 0 && inTransitItems.length === 0) {
                 const emptyBox = document.createElement('div');
                 emptyBox.className = 'py-10 px-4 text-center space-y-2';
                 const icon = document.createElement('p');
@@ -1465,9 +1977,12 @@
                 letterboxListView.appendChild(emptyBox);
             } else {
                 history.forEach(entry => {
+                    const isSealed = entry.sealed === true;
                     const cardBtn = document.createElement('button');
                     cardBtn.type = 'button';
-                    cardBtn.className = 'w-full text-left p-3.5 rounded-2xl bg-evergreen-950/80 hover:bg-evergreen-800/90 border border-gold-400/25 hover:border-gold-400/50 transition space-y-1.5 cursor-pointer active:scale-[0.99]';
+                    cardBtn.className = isSealed
+                        ? 'w-full text-left p-3.5 rounded-2xl bg-gradient-to-r from-burgundy-900/75 via-evergreen-950/90 to-burgundy-900/75 hover:from-burgundy-800/85 hover:to-burgundy-800/85 border-2 border-gold-400/70 transition space-y-1.5 cursor-pointer active:scale-[0.99] shadow-md'
+                        : 'w-full text-left p-3.5 rounded-2xl bg-evergreen-950/80 hover:bg-evergreen-800/90 border border-gold-400/25 hover:border-gold-400/50 transition space-y-1.5 cursor-pointer active:scale-[0.99]';
 
                     const topRow = document.createElement('div');
                     topRow.className = 'flex items-center justify-between gap-2';
@@ -1489,29 +2004,50 @@
                     const badges = document.createElement('div');
                     badges.className = 'flex items-center gap-1 flex-shrink-0';
 
-                    const toneBadge = document.createElement('span');
-                    toneBadge.className = 'px-2 py-0.5 rounded-full bg-evergreen-800/90 border border-gold-400/25 text-[10px] font-semibold text-emerald-100';
-                    toneBadge.textContent = getToneBadgeText(entry.tone, t);
-                    badges.appendChild(toneBadge);
+                    if (isSealed) {
+                        const sealedPill = document.createElement('span');
+                        sealedPill.className = 'px-2 py-0.5 rounded-full bg-gold-400 text-evergreen-950 text-[10px] font-extrabold';
+                        sealedPill.textContent = t.letterboxSealedBadge;
+                        badges.appendChild(sealedPill);
+                    } else {
+                        const toneBadge = document.createElement('span');
+                        toneBadge.className = 'px-2 py-0.5 rounded-full bg-evergreen-800/90 border border-gold-400/25 text-[10px] font-semibold text-emerald-100';
+                        toneBadge.textContent = getToneBadgeText(entry.tone, t);
+                        badges.appendChild(toneBadge);
 
-                    if (entry.awardStar) {
-                        const starPill = document.createElement('span');
-                        starPill.className = 'px-1.5 py-0.5 rounded-full bg-gold-500/20 border border-gold-400/40 text-[10px] font-bold text-gold-300';
-                        starPill.textContent = '⭐';
-                        badges.appendChild(starPill);
+                        if (entry.awardStar) {
+                            const starPill = document.createElement('span');
+                            starPill.className = 'px-1.5 py-0.5 rounded-full bg-gold-500/20 border border-gold-400/40 text-[10px] font-bold text-gold-300';
+                            starPill.textContent = '⭐';
+                            badges.appendChild(starPill);
+                        }
                     }
 
                     topRow.appendChild(nameDate);
                     topRow.appendChild(badges);
 
                     const previewEl = document.createElement('p');
-                    previewEl.className = 'text-xs text-emerald-100/80 line-clamp-2 leading-relaxed';
-                    const cleanPreview = String(entry.reply || '').replace(/\s+/g, ' ').trim();
-                    previewEl.textContent = cleanPreview.length > 110 ? `${cleanPreview.slice(0, 110)}…` : cleanPreview;
+                    if (isSealed) {
+                        previewEl.className = 'text-xs text-gold-200/90 italic leading-relaxed';
+                        previewEl.textContent = `✉️ ${t.envelopeTapPrompt}`;
+                    } else {
+                        previewEl.className = 'text-xs text-emerald-100/80 line-clamp-2 leading-relaxed';
+                        const cleanPreview = String(entry.reply || '').replace(/\s+/g, ' ').trim();
+                        previewEl.textContent = cleanPreview.length > 110 ? `${cleanPreview.slice(0, 110)}…` : cleanPreview;
+                    }
 
                     cardBtn.appendChild(topRow);
                     cardBtn.appendChild(previewEl);
-                    cardBtn.addEventListener('click', () => openLetterboxDetail(entry));
+                    cardBtn.addEventListener('click', () => {
+                        if (isSealed) {
+                            closeLetterboxModal();
+                            messengerPanel.classList.add('hidden');
+                            delayedConfirmationPanel.classList.add('hidden');
+                            showSealedEnvelope(entry);
+                        } else {
+                            openLetterboxDetail(entry);
+                        }
+                    });
                     letterboxListView.appendChild(cardBtn);
                 });
             }
@@ -1643,6 +2179,7 @@
 
         transmissionPanel.addEventListener('pointerdown', (e) => {
             if (transmissionPanel.classList.contains('hidden')) return;
+            if (e.target && e.target.closest && e.target.closest('#stashWaitBtn')) return;
             const rect = transmissionPanel.getBoundingClientRect();
             const x = e.clientX - rect.left;
             const y = e.clientY - rect.top;
@@ -1650,6 +2187,36 @@
             sparkleTapCountEl.textContent = String(sparkleTapCount);
             spawnSparklesAt(tapSparkleLayer, x, y, 5);
             playTwinkleChime();
+        });
+
+        openArrivedMailBtn.addEventListener('click', () => {
+            const sealed = getSealedLetters();
+            if (sealed.length === 0) {
+                renderMailBanners();
+                return;
+            }
+            messengerPanel.classList.add('hidden');
+            delayedConfirmationPanel.classList.add('hidden');
+            showSealedEnvelope(sealed[0]);
+        });
+
+        inTransitLetterboxBtn.addEventListener('click', openLetterboxModal);
+        delayedOpenLetterboxBtn.addEventListener('click', openLetterboxModal);
+        delayedBackBtn.addEventListener('click', () => {
+            delayedConfirmationPanel.classList.add('hidden');
+            messengerPanel.classList.remove('hidden');
+            behaviorDetailsInput.value = '';
+            renderMailBanners();
+        });
+
+        stashWaitBtn.addEventListener('click', () => {
+            if (activeLiveSession) {
+                activeLiveSession.cancelled = true;
+            }
+            transmissionPanel.classList.add('hidden');
+            messengerPanel.classList.remove('hidden');
+            behaviorDetailsInput.value = '';
+            renderLetterboxBadge();
         });
 
         // ==========================================
@@ -1766,15 +2333,28 @@
             breakSealBtn.disabled = false;
             renderEnvelopeRecipient();
 
+            messengerPanel.classList.add('hidden');
             transmissionPanel.classList.add('hidden');
+            delayedConfirmationPanel.classList.add('hidden');
             letterPanel.classList.add('hidden');
             sealedEnvelopePanel.classList.remove('hidden');
+            renderMailBanners();
             playMagicChime('receive');
         }
 
         function revealLetterPanelFromPending() {
             if (!pendingRevealData) return;
             const data = pendingRevealData;
+
+            const shouldAwardStarNow = Boolean(data.awardStar) && !data.starAwarded;
+            if (shouldAwardStarNow) {
+                saveStarCount(loadStarCount() + 1);
+            }
+            if (data.id) {
+                markLetterOpenedInHistory(data.id);
+            }
+            data.sealed = false;
+            data.starAwarded = data.starAwarded || Boolean(data.awardStar);
 
             document.getElementById('letterDate').textContent = data.dateText;
             const replyContainer = document.getElementById('santaReplyContent');
@@ -1791,12 +2371,13 @@
 
             sealedEnvelopePanel.classList.add('hidden');
             letterPanel.classList.remove('hidden');
+            renderLetterboxBadge();
 
             if (data.tone === 'celebrate') {
                 launchCelebrationConfetti();
             }
-            if (data.awardStar) {
-                renderStarJarBadge(true);
+            if (shouldAwardStarNow || data.awardStar) {
+                renderStarJarBadge(shouldAwardStarNow);
             }
         }
 
@@ -1869,6 +2450,14 @@
             behaviorDetailsInput.placeholder = t.messagePlaceholder;
             document.getElementById('sendBtnText').textContent = t.sendBtnText;
             document.getElementById('waitingTapHint').textContent = t.waitingTapHint;
+            document.getElementById('stashWaitBtnText').textContent = t.stashWaitBtnText;
+            delayedConfirmTitle.textContent = t.delayedConfirmTitle;
+            delayedConfirmBody.textContent = lastDelayedConfirmWasOffline
+                ? t.delayedConfirmBodyOffline
+                : t.delayedConfirmBodyDelayed;
+            delayedConfirmHint.textContent = t.delayedConfirmHint;
+            delayedOpenLetterboxBtn.textContent = t.delayedOpenLetterbox;
+            delayedBackBtn.textContent = t.delayedBack;
             document.getElementById('envelopeFromBadge').textContent = t.envelopeFromBadge;
             document.getElementById('envelopeHeadline').textContent = t.envelopeHeadline;
             document.getElementById('envelopeTapPrompt').textContent = t.envelopeTapPrompt;
@@ -1889,6 +2478,7 @@
             document.getElementById('doneLetterboxBtn').textContent = t.modalDone;
 
             renderSoundUI();
+            renderSantaStatusUI();
             renderChildNameUI();
             renderChips();
             renderMissionChips();
@@ -1921,7 +2511,7 @@
         }
 
         // ==========================================
-        // 4. GEMINI API INTEGRATION (AUTOMATIC TONE + BILINGUAL)
+        // 4. GEMINI API INTEGRATION & PARENT OVERRIDES
         // ==========================================
         const apiKeyModal = document.getElementById('apiKeyModal');
         const parentApiKeyInput = document.getElementById('parentApiKeyInput');
@@ -1929,14 +2519,80 @@
         const closeKeyModalBtn = document.getElementById('closeKeyModalBtn');
         const saveApiKeyBtn = document.getElementById('saveApiKeyBtn');
         const clearApiKeyBtn = document.getElementById('clearApiKeyBtn');
+        const parentCurrentStatusChip = document.getElementById('parentCurrentStatusChip');
+        const parentPendingBox = document.getElementById('parentPendingBox');
+        const parentPendingLabel = document.getElementById('parentPendingLabel');
+        const deliverNowBtn = document.getElementById('deliverNowBtn');
+        const parentStatusBtns = Array.from(document.querySelectorAll('.parent-status-btn'));
+        const parentDeliveryBtns = Array.from(document.querySelectorAll('.parent-delivery-btn'));
+
+        function renderParentModalControls() {
+            const overrides = loadParentOverrides();
+            const effectiveStatus = getEffectiveSantaStatus();
+            parentCurrentStatusChip.textContent = effectiveStatus.online ? 'Now: Online' : 'Now: Away';
+
+            parentStatusBtns.forEach(btn => {
+                const isSelected = btn.dataset.statusOverride === overrides.statusOverride;
+                btn.className = isSelected
+                    ? 'parent-status-btn py-1.5 rounded-xl text-xs font-bold transition cursor-pointer bg-gold-500 text-evergreen-950 shadow-sm'
+                    : 'parent-status-btn py-1.5 rounded-xl text-xs font-bold transition cursor-pointer text-emerald-200/80 hover:text-white';
+                btn.setAttribute('aria-pressed', String(isSelected));
+            });
+
+            parentDeliveryBtns.forEach(btn => {
+                const isSelected = btn.dataset.deliveryOverride === overrides.deliveryOverride;
+                btn.className = isSelected
+                    ? 'parent-delivery-btn py-1.5 rounded-xl text-[11px] font-bold transition cursor-pointer bg-gold-500 text-evergreen-950 shadow-sm'
+                    : 'parent-delivery-btn py-1.5 rounded-xl text-[11px] font-bold transition cursor-pointer text-emerald-200/80 hover:text-white';
+                btn.setAttribute('aria-pressed', String(isSelected));
+            });
+
+            const pendingCount = loadPendingDeliveries().length;
+            if (pendingCount > 0) {
+                parentPendingLabel.textContent = pendingCount === 1
+                    ? '1 letter waiting for delivery'
+                    : `${pendingCount} letters waiting for delivery`;
+                parentPendingBox.classList.remove('hidden');
+            } else {
+                parentPendingBox.classList.add('hidden');
+            }
+        }
+
+        parentStatusBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const current = loadParentOverrides();
+                saveParentOverrides({ ...current, statusOverride: btn.dataset.statusOverride });
+                renderSantaStatusUI();
+                renderParentModalControls();
+            });
+        });
+
+        parentDeliveryBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const current = loadParentOverrides();
+                saveParentOverrides({ ...current, deliveryOverride: btn.dataset.deliveryOverride });
+                renderSantaStatusUI();
+                renderParentModalControls();
+            });
+        });
+
+        deliverNowBtn.addEventListener('click', () => {
+            processPendingDeliveries(true);
+            renderParentModalControls();
+        });
 
         openKeyModalBtn.addEventListener('click', () => {
             parentApiKeyInput.value = localStorage.getItem('npd_gemini_api_key') || '';
+            renderParentModalControls();
             apiKeyModal.classList.remove('hidden');
         });
 
         closeKeyModalBtn.addEventListener('click', () => {
             apiKeyModal.classList.add('hidden');
+        });
+
+        apiKeyModal.addEventListener('click', (e) => {
+            if (e.target === apiKeyModal) apiKeyModal.classList.add('hidden');
         });
 
         saveApiKeyBtn.addEventListener('click', () => {
@@ -2105,7 +2761,7 @@ Write Santa's JSON response now in ${targetLanguage}.`;
         }
 
         // ==========================================
-        // 5. MAGICAL TRANSMISSION SEQUENCE & DISPLAY
+        // 5. MAGICAL TRANSMISSION SEQUENCE & DELAYED DELIVERY
         // ==========================================
         const TRANSMISSION_TIMING = {
             step1MinMs: 2200,
@@ -2117,15 +2773,134 @@ Write Santa's JSON response now in ${targetLanguage}.`;
             writingJitterMs: 5000,
             msPerChar: 85,
             sealingMinMs: 2200,
-            sealingJitterMs: 600
+            sealingJitterMs: 600,
+            delayedDropStep1Ms: 1100,
+            delayedDropStep2Ms: 1200
         };
 
         function sleep(ms) {
             return new Promise(resolve => setTimeout(resolve, ms));
         }
 
+        function sleepInterruptible(ms, session) {
+            return sleepUntil(Date.now() + ms, session);
+        }
+
+        function sleepUntil(targetEpochMs, session) {
+            return new Promise(resolve => {
+                function check() {
+                    if ((session && session.cancelled) || Date.now() >= targetEpochMs) {
+                        resolve();
+                        return;
+                    }
+                    const remaining = targetEpochMs - Date.now();
+                    setTimeout(check, Math.min(250, Math.max(20, remaining)));
+                }
+                check();
+            });
+        }
+
         function randomDuration(minMs, jitterMs = 0) {
             return minMs + Math.floor(Math.random() * (jitterMs + 1));
+        }
+
+        function processPendingDeliveries(forceAll = false) {
+            renderSantaStatusUI();
+            const now = Date.now();
+            const pending = loadPendingDeliveries();
+            if (pending.length === 0) return 0;
+
+            const remaining = [];
+            const delivered = [];
+
+            for (const item of pending) {
+                const isActivelyWaitingLive = activeLiveSession && !activeLiveSession.cancelled && activeLiveSession.id === item.id;
+                if (!forceAll && isActivelyWaitingLive) {
+                    remaining.push(item);
+                    continue;
+                }
+                if (forceAll || item.deliverAt <= now) {
+                    delivered.push(item);
+                } else {
+                    remaining.push(item);
+                }
+            }
+
+            if (delivered.length === 0) return 0;
+
+            writePendingDeliveries(remaining);
+            // Preserve chronological order when prepending to history
+            delivered.reverse().forEach(item => {
+                saveLetterHistoryEntry({
+                    id: item.id,
+                    timestamp: item.timestamp || Date.now(),
+                    dateText: item.dateText,
+                    childName: item.childName,
+                    report: item.report,
+                    reply: item.reply,
+                    tone: item.tone,
+                    awardStar: Boolean(item.awardStar),
+                    lang: item.lang,
+                    sealed: true,
+                    starAwarded: false
+                });
+            });
+
+            if (!delayedConfirmationPanel.classList.contains('hidden')) {
+                delayedConfirmationPanel.classList.add('hidden');
+                messengerPanel.classList.remove('hidden');
+            }
+
+            renderLetterboxBadge(true);
+
+            if (!letterboxModal.classList.contains('hidden') && !activeLetterboxEntry) {
+                renderLetterboxList();
+            }
+            if (!apiKeyModal.classList.contains('hidden')) {
+                renderParentModalControls();
+            }
+            if (!document.hidden) {
+                playMagicChime('receive');
+            }
+            return delivered.length;
+        }
+
+        async function recoverStaleInflightRequests() {
+            const inflight = loadInflightRequests();
+            if (inflight.length === 0) return;
+
+            for (const req of inflight) {
+                if (activeInflightIds.has(req.id)) continue;
+                activeInflightIds.add(req.id);
+
+                fetchSantaReplyFromGemini(req.childName, req.report, req.lang)
+                    .then(santaReply => {
+                        removeInflightRequest(req.id);
+                        activeInflightIds.delete(req.id);
+                        upsertPendingDelivery({
+                            id: req.id,
+                            timestamp: req.timestamp || Date.now(),
+                            deliverAt: Number.isFinite(req.deliverAt) ? req.deliverAt : Date.now(),
+                            dateText: req.dateText || getFormattedNorthPoleDate(),
+                            childName: req.childName,
+                            report: req.report,
+                            reply: santaReply.letter,
+                            tone: santaReply.tone,
+                            awardStar: Boolean(santaReply.awardStar),
+                            lang: req.lang || currentLang,
+                            mode: req.mode || 'delayed'
+                        });
+                        renderLetterboxBadge();
+                        processPendingDeliveries();
+                    })
+                    .catch(err => {
+                        activeInflightIds.delete(req.id);
+                        if (err && err.isAuthError) {
+                            removeInflightRequest(req.id);
+                            renderLetterboxBadge();
+                        }
+                    });
+            }
         }
 
         santaForm.addEventListener('submit', async (e) => {
@@ -2146,6 +2921,29 @@ Write Santa's JSON response now in ${targetLanguage}.`;
             localStorage.setItem('npd_child_name', savedChildName);
             renderChildNameUI();
 
+            const santaStatus = getEffectiveSantaStatus();
+            const deliveryMode = getEffectiveDeliveryMode();
+            const requestId = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+            const dateText = getFormattedNorthPoleDate();
+            const reqLang = currentLang;
+
+            const estimatedLiveMs = TRANSMISSION_TIMING.step1MinMs + TRANSMISSION_TIMING.step2MinMs + TRANSMISSION_TIMING.writingMinMs + TRANSMISSION_TIMING.sealingMinMs;
+            const initialDeliverAt = deliveryMode === 'delayed'
+                ? Date.now() + getRandomDelayedMs()
+                : Date.now() + estimatedLiveMs;
+
+            addInflightRequest({
+                id: requestId,
+                timestamp: Date.now(),
+                deliverAt: initialDeliverAt,
+                dateText,
+                childName,
+                report: behaviorDetails,
+                lang: reqLang,
+                mode: deliveryMode
+            });
+            activeInflightIds.add(requestId);
+
             playMagicChime('send');
 
             sparkleTapCount = 0;
@@ -2153,8 +2951,11 @@ Write Santa's JSON response now in ${targetLanguage}.`;
             setSleighProgress(14);
 
             messengerPanel.classList.add('hidden');
+            delayedConfirmationPanel.classList.add('hidden');
             sealedEnvelopePanel.classList.add('hidden');
             letterPanel.classList.add('hidden');
+            mailArrivedBanner.classList.add('hidden');
+            inTransitBanner.classList.add('hidden');
             transmissionPanel.classList.remove('hidden');
 
             const statusHeadline = document.getElementById('statusHeadline');
@@ -2168,21 +2969,106 @@ Write Santa's JSON response now in ${targetLanguage}.`;
             dot3.className = 'w-3 h-3 rounded-full bg-gold-400/30 transition-all duration-300';
 
             let authErrorEarly = null;
-            const apiPromise = fetchSantaReplyFromGemini(childName, behaviorDetails, currentLang)
-                .then(data => ({ ok: true, data }))
+            const apiPromise = fetchSantaReplyFromGemini(childName, behaviorDetails, reqLang)
+                .then(data => {
+                    removeInflightRequest(requestId);
+                    activeInflightIds.delete(requestId);
+                    const pendingRecord = {
+                        id: requestId,
+                        timestamp: Date.now(),
+                        deliverAt: initialDeliverAt,
+                        dateText,
+                        childName,
+                        report: behaviorDetails,
+                        reply: data.letter,
+                        tone: data.tone,
+                        awardStar: Boolean(data.awardStar),
+                        lang: reqLang,
+                        mode: deliveryMode
+                    };
+                    upsertPendingDelivery(pendingRecord);
+                    renderLetterboxBadge();
+                    return { ok: true, data, pendingRecord };
+                })
                 .catch(error => {
+                    removeInflightRequest(requestId);
+                    activeInflightIds.delete(requestId);
+                    renderLetterboxBadge();
                     if (error && error.isAuthError) {
                         authErrorEarly = error;
                     }
                     return { ok: false, error };
                 });
 
+            // ---- DELAYED MAILBOX DELIVERY FLOW (2-3 MIN) ----
+            if (deliveryMode === 'delayed') {
+                stashWaitWrapper.classList.add('hidden');
+                try {
+                    statusHeadline.textContent = t.delayedStep1Title;
+                    statusSubtext.textContent = t.delayedStep1Sub;
+                    setSleighProgress(32);
+                    await sleep(TRANSMISSION_TIMING.delayedDropStep1Ms);
+                    if (authErrorEarly) throw authErrorEarly;
+
+                    dot1.classList.remove('scale-125');
+                    dot2.className = 'w-3 h-3 rounded-full bg-gold-400 scale-125 transition-all duration-300';
+                    statusHeadline.textContent = t.delayedStep2Title;
+                    statusSubtext.textContent = t.delayedStep2Sub;
+                    setSleighProgress(74);
+
+                    const [apiResult] = await Promise.all([
+                        apiPromise,
+                        sleep(TRANSMISSION_TIMING.delayedDropStep2Ms)
+                    ]);
+                    if (!apiResult.ok) {
+                        throw apiResult.error;
+                    }
+
+                    dot2.classList.remove('scale-125');
+                    dot3.className = 'w-3 h-3 rounded-full bg-gold-400 scale-125 transition-all duration-300';
+                    setSleighProgress(96);
+                    await sleep(320);
+
+                    lastDelayedConfirmWasOffline = !santaStatus.online;
+                    delayedConfirmTitle.textContent = t.delayedConfirmTitle;
+                    delayedConfirmBody.textContent = lastDelayedConfirmWasOffline
+                        ? t.delayedConfirmBodyOffline
+                        : t.delayedConfirmBodyDelayed;
+                    delayedConfirmHint.textContent = t.delayedConfirmHint;
+                    delayedOpenLetterboxBtn.textContent = t.delayedOpenLetterbox;
+                    delayedBackBtn.textContent = t.delayedBack;
+
+                    behaviorDetailsInput.value = '';
+                    transmissionPanel.classList.add('hidden');
+                    delayedConfirmationPanel.classList.remove('hidden');
+                    renderLetterboxBadge();
+                } catch (error) {
+                    transmissionPanel.classList.add('hidden');
+                    messengerPanel.classList.remove('hidden');
+                    renderMailBanners();
+                    if (error && error.isAuthError) {
+                        showNotification("Parent setup needed for external hosting: tap the tiny ⚙ icon at the bottom to add your free Gemini API key.");
+                        renderParentModalControls();
+                        apiKeyModal.classList.remove('hidden');
+                    } else {
+                        showNotification(t.errNetwork);
+                    }
+                }
+                return;
+            }
+
+            // ---- LIVE INTERACTIVE WAITING FLOW (STASH-SAFE) ----
+            stashWaitWrapper.classList.remove('hidden');
+            const session = { id: requestId, cancelled: false };
+            activeLiveSession = session;
+
             let writingSubInterval = null;
             try {
                 statusHeadline.textContent = t.step1Title;
                 statusSubtext.textContent = t.step1Sub;
                 setSleighProgress(20);
-                await sleep(randomDuration(TRANSMISSION_TIMING.step1MinMs, TRANSMISSION_TIMING.step1JitterMs));
+                await sleepInterruptible(randomDuration(TRANSMISSION_TIMING.step1MinMs, TRANSMISSION_TIMING.step1JitterMs), session);
+                if (session.cancelled) return;
                 if (authErrorEarly) throw authErrorEarly;
 
                 dot1.classList.remove('scale-125');
@@ -2190,7 +3076,8 @@ Write Santa's JSON response now in ${targetLanguage}.`;
                 statusHeadline.textContent = t.step2Title;
                 statusSubtext.textContent = t.step2Sub;
                 setSleighProgress(42);
-                await sleep(randomDuration(TRANSMISSION_TIMING.step2MinMs, TRANSMISSION_TIMING.step2JitterMs));
+                await sleepInterruptible(randomDuration(TRANSMISSION_TIMING.step2MinMs, TRANSMISSION_TIMING.step2JitterMs), session);
+                if (session.cancelled) return;
                 if (authErrorEarly) throw authErrorEarly;
 
                 dot2.classList.remove('scale-125');
@@ -2202,6 +3089,7 @@ Write Santa's JSON response now in ${targetLanguage}.`;
                 statusSubtext.textContent = t.step3WritingSubs[writingSubIdx];
                 setSleighProgress(writingProgressStops[writingSubIdx]);
                 writingSubInterval = setInterval(() => {
+                    if (session.cancelled) return;
                     if (writingSubIdx < t.step3WritingSubs.length - 1) {
                         writingSubIdx += 1;
                         statusSubtext.textContent = t.step3WritingSubs[writingSubIdx];
@@ -2212,11 +3100,12 @@ Write Santa's JSON response now in ${targetLanguage}.`;
                 const writingStart = Date.now();
                 const apiResult = await apiPromise;
                 if (!apiResult.ok) {
+                    if (session.cancelled) return;
                     throw apiResult.error;
                 }
+
                 const santaReply = apiResult.data;
                 const santaText = santaReply.letter;
-
                 const baseWritingMs = Math.max(
                     TRANSMISSION_TIMING.writingMinMs,
                     santaText.length * TRANSMISSION_TIMING.msPerChar
@@ -2225,21 +3114,37 @@ Write Santa's JSON response now in ${targetLanguage}.`;
                     TRANSMISSION_TIMING.writingMaxMs,
                     randomDuration(baseWritingMs, TRANSMISSION_TIMING.writingJitterMs)
                 );
-                const remainingWritingMs = targetWritingMs - (Date.now() - writingStart);
-                if (remainingWritingMs > 0) {
-                    await sleep(remainingWritingMs);
+                const sealingMs = randomDuration(TRANSMISSION_TIMING.sealingMinMs, TRANSMISSION_TIMING.sealingJitterMs);
+                const writingEndAt = writingStart + targetWritingMs;
+                const exactDeliverAt = writingEndAt + sealingMs;
+
+                // Update pending delivery with exact arrival timestamp (safe if tab is stashed now)
+                upsertPendingDelivery({
+                    ...apiResult.pendingRecord,
+                    deliverAt: exactDeliverAt
+                });
+
+                if (session.cancelled) return;
+
+                if (Date.now() < writingEndAt) {
+                    await sleepUntil(writingEndAt, session);
                 }
+                if (session.cancelled) return;
 
                 clearInterval(writingSubInterval);
                 writingSubInterval = null;
 
-                statusSubtext.textContent = t.step3Sub;
-                setSleighProgress(95);
-                await sleep(randomDuration(TRANSMISSION_TIMING.sealingMinMs, TRANSMISSION_TIMING.sealingJitterMs));
+                // If parent stashed the tab and returned after exactDeliverAt, reveal right away
+                if (Date.now() < exactDeliverAt) {
+                    statusSubtext.textContent = t.step3Sub;
+                    setSleighProgress(95);
+                    await sleepUntil(exactDeliverAt, session);
+                }
+                if (session.cancelled) return;
 
-                const dateText = getFormattedNorthPoleDate();
+                removePendingDelivery(requestId);
                 const historyEntry = {
-                    id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+                    id: requestId,
                     timestamp: Date.now(),
                     dateText,
                     childName,
@@ -2247,24 +3152,23 @@ Write Santa's JSON response now in ${targetLanguage}.`;
                     reply: santaText,
                     tone: santaReply.tone,
                     awardStar: Boolean(santaReply.awardStar),
-                    lang: currentLang
+                    lang: reqLang,
+                    sealed: true,
+                    starAwarded: false
                 };
 
                 saveLetterHistoryEntry(historyEntry);
                 renderLetterboxBadge();
-
-                if (historyEntry.awardStar) {
-                    saveStarCount(loadStarCount() + 1);
-                    renderStarJarBadge();
-                }
-
                 showSealedEnvelope(historyEntry);
 
             } catch (error) {
+                if (session.cancelled) return;
                 transmissionPanel.classList.add('hidden');
                 messengerPanel.classList.remove('hidden');
+                renderMailBanners();
                 if (error && error.isAuthError) {
                     showNotification("Parent setup needed for external hosting: tap the tiny ⚙ icon at the bottom to add your free Gemini API key.");
+                    renderParentModalControls();
                     apiKeyModal.classList.remove('hidden');
                 } else {
                     showNotification(t.errNetwork);
@@ -2272,6 +3176,9 @@ Write Santa's JSON response now in ${targetLanguage}.`;
             } finally {
                 if (writingSubInterval) {
                     clearInterval(writingSubInterval);
+                }
+                if (activeLiveSession === session) {
+                    activeLiveSession = null;
                 }
             }
         });
@@ -2281,12 +3188,31 @@ Write Santa's JSON response now in ${targetLanguage}.`;
             behaviorDetailsInput.value = '';
             pendingRevealData = null;
             sealedEnvelopePanel.classList.add('hidden');
+            delayedConfirmationPanel.classList.add('hidden');
             letterPanel.classList.add('hidden');
             messengerPanel.classList.remove('hidden');
+            renderMailBanners();
         });
 
-        // Initialize UI immediately
+        // Check for arrived delayed letters whenever returning to a stashed tab or every second while open
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) {
+                recoverStaleInflightRequests();
+                processPendingDeliveries();
+            }
+        });
+        window.addEventListener('focus', () => {
+            recoverStaleInflightRequests();
+            processPendingDeliveries();
+        });
+        setInterval(() => {
+            processPendingDeliveries();
+        }, 1000);
+
+        // Initialize UI immediately & process any letters that arrived while closed
         setLanguage(currentLang);
+        recoverStaleInflightRequests();
+        processPendingDeliveries();
     </script>
 </body>
 
