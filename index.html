@@ -123,6 +123,136 @@
         .animate-letter-reveal {
             animation: fadeInSlideUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
+
+        /* Interactive Waiting Screen Tap Sparkles */
+        @keyframes tapSparkleFloat {
+            0% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(0.4) rotate(0deg);
+            }
+            35% {
+                opacity: 1;
+                transform: translate(calc(-50% + var(--dx, 0px) * 0.55), calc(-50% + var(--dy, -24px) * 0.55)) scale(1.15) rotate(22deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, -52px))) scale(0.75) rotate(48deg);
+            }
+        }
+
+        .tap-sparkle {
+            position: absolute;
+            pointer-events: none;
+            user-select: none;
+            will-change: transform, opacity;
+            animation: tapSparkleFloat 0.78s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            text-shadow: 0 0 10px rgba(250, 225, 157, 0.9);
+        }
+
+        /* Sealed Envelope & Interactive Wax Seal */
+        .envelope-card {
+            background: linear-gradient(155deg, #fdfaf2 0%, #f5e9cd 55%, #e8d3a3 100%);
+            box-shadow:
+                0 25px 50px -12px rgba(0, 0, 0, 0.65),
+                inset 0 0 36px rgba(212, 163, 56, 0.25),
+                0 0 0 1px rgba(212, 163, 56, 0.55);
+        }
+
+        @keyframes sealGlowPulse {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow:
+                    0 0 0 0 rgba(242, 201, 104, 0.55),
+                    0 8px 18px rgba(0, 0, 0, 0.35),
+                    inset 0 2px 4px rgba(255, 255, 255, 0.65),
+                    inset 0 -3px 6px rgba(102, 66, 6, 0.6);
+            }
+            50% {
+                transform: scale(1.07);
+                box-shadow:
+                    0 0 0 14px rgba(242, 201, 104, 0),
+                    0 12px 24px rgba(0, 0, 0, 0.45),
+                    inset 0 2px 6px rgba(255, 255, 255, 0.8),
+                    inset 0 -3px 6px rgba(102, 66, 6, 0.6);
+            }
+        }
+
+        .wax-seal-interactive {
+            animation: sealGlowPulse 1.9s ease-in-out infinite;
+        }
+
+        @keyframes sealBreakBurst {
+            0% {
+                transform: scale(1) rotate(0deg);
+                opacity: 1;
+            }
+            45% {
+                transform: scale(1.25) rotate(-12deg);
+                opacity: 0.9;
+            }
+            100% {
+                transform: scale(1.65) rotate(18deg);
+                opacity: 0;
+            }
+        }
+
+        .seal-breaking {
+            animation: sealBreakBurst 0.46s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+        }
+
+        @keyframes envelopeFadeOpen {
+            0% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+            100% {
+                opacity: 0;
+                transform: scale(1.04) translateY(-10px);
+            }
+        }
+
+        .envelope-opening {
+            animation: envelopeFadeOpen 0.48s ease-out forwards;
+        }
+
+        /* Star Jar Twinkle & Badge Pop */
+        @keyframes starTwinkle {
+            0%, 100% {
+                opacity: 0.8;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 1;
+                transform: scale(1.18);
+                filter: drop-shadow(0 0 6px rgba(250, 225, 157, 0.95));
+            }
+        }
+
+        .star-jar-twinkle {
+            animation: starTwinkle 2.4s ease-in-out infinite;
+        }
+
+        @keyframes badgeCelebratePop {
+            0%, 100% { transform: scale(1); }
+            40% { transform: scale(1.14); }
+            70% { transform: scale(0.96); }
+        }
+
+        .badge-pop {
+            animation: badgeCelebratePop 0.65s ease-out;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .animate-magic-pulse,
+            .wax-seal-interactive,
+            .star-jar-twinkle,
+            .animate-ping {
+                animation: none !important;
+            }
+            .tap-sparkle {
+                animation-duration: 0.35s;
+            }
+        }
     </style>
 </head>
 
@@ -130,6 +260,9 @@
 
     <!-- Falling Snow Canvas Background -->
     <canvas id="snowCanvas" class="fixed inset-0 pointer-events-none z-0"></canvas>
+
+    <!-- Celebration Golden Star Confetti Overlay Canvas -->
+    <canvas id="confettiCanvas" class="hidden fixed inset-0 pointer-events-none z-40"></canvas>
 
     <!-- Main Mobile-First Messenger Container -->
     <div
@@ -177,6 +310,25 @@
             <p id="appSubtitle" class="text-emerald-100/80 text-xs sm:text-sm mt-1">
                 Santa’s Official Workshop Messenger
             </p>
+
+            <!-- Nice List Star Jar & Santa's Letterbox Quick Pills -->
+            <div class="mt-3 flex items-center justify-center gap-2 flex-wrap">
+                <button type="button" id="starJarBtn"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-evergreen-900/90 hover:bg-evergreen-800 border border-gold-400/45 text-gold-300 text-xs font-semibold shadow-md shadow-gold-500/10 transition active:scale-95 cursor-pointer">
+                    <span class="star-jar-twinkle leading-none">⭐</span>
+                    <span id="starJarBtnLabel">Nice List Stars</span>
+                    <span id="starCountBadge"
+                        class="px-1.5 py-0.5 rounded-full bg-gold-500/20 border border-gold-400/40 text-gold-200 text-[11px] font-bold leading-none">0</span>
+                </button>
+
+                <button type="button" id="letterboxBtn"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-evergreen-900/90 hover:bg-evergreen-800 border border-gold-400/35 text-emerald-100 hover:text-gold-200 text-xs font-semibold shadow-md transition active:scale-95 cursor-pointer">
+                    <span class="leading-none">📬</span>
+                    <span id="letterboxBtnLabel">Letterbox</span>
+                    <span id="letterboxCountBadge"
+                        class="hidden px-1.5 py-0.5 rounded-full bg-burgundy-800/90 border border-gold-400/35 text-gold-200 text-[11px] font-bold leading-none">0</span>
+                </button>
+            </div>
         </header>
 
         <!-- Main Interactive Area -->
@@ -251,6 +403,16 @@
                         </div>
                     </div>
 
+                    <!-- 1-Tap Mini-Mission Parent Chips (Hybrid AI) -->
+                    <div>
+                        <label id="miniMissionLabel" class="block text-xs font-semibold text-gold-300/95 mb-2">
+                            Santa’s 5-Min Mini-Missions (Tap to add)
+                        </label>
+                        <div class="grid grid-cols-2 gap-2" id="missionContainer">
+                            <!-- Dynamically populated in EN or JA -->
+                        </div>
+                    </div>
+
                     <!-- Message to Santa Textarea -->
                     <div>
                         <label for="behaviorDetails" id="messageLabel"
@@ -274,10 +436,13 @@
                 </form>
             </section>
 
-            <!-- 2. MAGICAL TRANSMISSION SEQUENCE -->
+            <!-- 2. MAGICAL TRANSMISSION SEQUENCE (INTERACTIVE WAITING SCREEN) -->
             <section id="transmissionPanel"
-                class="hidden bg-evergreen-900/90 backdrop-blur-md border border-gold-400/40 rounded-3xl p-7 sm:p-10 text-center shadow-2xl">
-                <div class="max-w-xs mx-auto space-y-5">
+                class="hidden relative overflow-hidden select-none cursor-pointer bg-evergreen-900/90 backdrop-blur-md border border-gold-400/40 rounded-3xl p-7 sm:p-9 text-center shadow-2xl">
+                <!-- Interactive Tap Sparkle Layer -->
+                <div id="tapSparkleLayer" class="pointer-events-none absolute inset-0 overflow-hidden z-20"></div>
+
+                <div class="relative z-10 max-w-xs mx-auto space-y-5">
                     <!-- Animated North Pole Beacon Icon -->
                     <div class="relative w-20 h-20 mx-auto flex items-center justify-center">
                         <div class="absolute inset-0 rounded-full bg-gold-400/20 animate-ping"></div>
@@ -297,8 +462,29 @@
                         </p>
                     </div>
 
+                    <!-- Animated Sleigh / Beacon Progress Track -->
+                    <div class="pt-1 px-1">
+                        <div class="flex items-center justify-between text-[10px] text-emerald-200/70 mb-1.5">
+                            <span>🏠</span>
+                            <span id="sparkleCounterPill"
+                                class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-evergreen-950/80 border border-gold-400/30 text-gold-300 font-semibold">
+                                <span>✨</span>
+                                <span id="sparkleTapCount">0</span>
+                            </span>
+                            <span>🎄</span>
+                        </div>
+                        <div class="relative h-2.5 rounded-full bg-evergreen-950/90 border border-gold-400/25 overflow-visible">
+                            <div id="sleighProgressFill"
+                                class="h-full rounded-full bg-gradient-to-r from-gold-600 via-gold-400 to-gold-300 transition-all duration-700 ease-out"
+                                style="width: 14%;"></div>
+                            <span id="sleighProgressIcon"
+                                class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 text-base leading-none transition-all duration-700 ease-out drop-shadow"
+                                style="left: 14%;">🛷</span>
+                        </div>
+                    </div>
+
                     <!-- Progress Steps Indicator -->
-                    <div class="flex items-center justify-center gap-2 pt-1">
+                    <div class="flex items-center justify-center gap-2 pt-0.5">
                         <span id="stepDot1" class="w-3 h-3 rounded-full bg-gold-400 transition-all duration-300"></span>
                         <span class="w-8 h-0.5 bg-gold-400/30"></span>
                         <span id="stepDot2"
@@ -306,6 +492,62 @@
                         <span class="w-8 h-0.5 bg-gold-400/30"></span>
                         <span id="stepDot3"
                             class="w-3 h-3 rounded-full bg-gold-400/30 transition-all duration-300"></span>
+                    </div>
+
+                    <!-- Kid-Friendly Interactive Tap Hint -->
+                    <p id="waitingTapHint"
+                        class="text-[11px] sm:text-xs text-gold-300/90 bg-evergreen-950/65 border border-gold-400/25 rounded-2xl px-3 py-2 leading-snug">
+                        ✨ Tap anywhere to send magic sparkles to Santa’s sleigh!
+                    </p>
+                </div>
+            </section>
+
+            <!-- 2.5. SEALED NORTH POLE ENVELOPE (TAP-TO-BREAK WAX SEAL) -->
+            <section id="sealedEnvelopePanel" class="hidden animate-letter-reveal">
+                <div id="sealedEnvelopeCard"
+                    class="envelope-card rounded-3xl p-5 sm:p-7 text-stone-800 relative overflow-hidden text-center">
+                    <!-- Envelope Flap Decorative Border -->
+                    <svg class="pointer-events-none absolute top-0 left-0 w-full h-24 opacity-45" viewBox="0 0 400 100"
+                        preserveAspectRatio="none" aria-hidden="true">
+                        <path d="M0,0 L200,82 L400,0" fill="none" stroke="#b0801e" stroke-width="2"
+                            stroke-dasharray="5 4" />
+                    </svg>
+
+                    <div class="relative z-10 border-2 border-gold-600/35 rounded-2xl p-5 sm:p-6 space-y-5">
+                        <!-- Envelope Header -->
+                        <div class="space-y-1">
+                            <span id="envelopeFromBadge"
+                                class="inline-block px-3 py-0.5 rounded-full bg-burgundy-900/10 border border-burgundy-900/25 text-burgundy-900 text-[11px] font-bold tracking-wide">
+                                Official North Pole Mail
+                            </span>
+                            <h2 id="envelopeHeadline"
+                                class="font-festive text-lg sm:text-xl font-bold text-burgundy-900 pt-1">
+                                A Letter from Santa Arrived!
+                            </h2>
+                            <p id="envelopeRecipientLine" class="font-serif italic text-sm text-stone-700"></p>
+                        </div>
+
+                        <!-- Interactive Gold Wax Seal Button -->
+                        <div class="relative py-2 flex flex-col items-center justify-center">
+                            <div id="sealSparkleLayer"
+                                class="pointer-events-none absolute inset-0 overflow-visible z-20"></div>
+                            <button type="button" id="breakSealBtn" aria-label="Tap the gold wax seal to open"
+                                class="wax-seal wax-seal-interactive w-24 h-24 sm:w-28 sm:h-28 rounded-full flex items-center justify-center p-1.5 cursor-pointer focus:outline-none focus:ring-4 focus:ring-gold-400/60 active:scale-95 transition">
+                                <span
+                                    class="w-full h-full rounded-full border-2 border-amber-950/40 flex flex-col items-center justify-center text-center leading-tight">
+                                    <span
+                                        class="text-amber-950 text-[10px] sm:text-[11px] font-festive font-black tracking-tighter">NORTH</span>
+                                    <span class="text-2xl sm:text-3xl leading-none my-0.5">🎄</span>
+                                    <span
+                                        class="text-amber-950 text-[10px] sm:text-[11px] font-festive font-black tracking-tighter">POLE</span>
+                                </span>
+                            </button>
+                        </div>
+
+                        <p id="envelopeTapPrompt"
+                            class="text-xs sm:text-sm font-bold text-burgundy-900 bg-gold-300/35 border border-gold-600/35 rounded-xl px-3.5 py-2 inline-block">
+                            ✨ Tap the seal to open!
+                        </p>
                     </div>
                 </div>
             </section>
@@ -336,6 +578,14 @@
                                 </span>
                                 <p id="letterDate" class="text-[11px] text-stone-600 mt-1 font-serif italic"></p>
                             </div>
+                        </div>
+
+                        <!-- Nice List Star Earned Banner (Shown when awardStar === true) -->
+                        <div id="letterStarEarnedBanner"
+                            class="hidden mb-4 px-3 py-2 rounded-xl bg-gradient-to-r from-gold-300/45 via-gold-400/35 to-gold-300/45 border border-gold-600/40 text-amber-950 text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm">
+                            <span>⭐</span>
+                            <span id="letterStarEarnedText">+1 Nice List Star Earned!</span>
+                            <span>✨</span>
                         </div>
 
                         <!-- Santa's Message Body (Kid-Friendly Typography) -->
@@ -427,6 +677,136 @@
         </div>
     </div>
 
+    <!-- Nice List Star Jar Modal -->
+    <div id="starJarModal"
+        class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
+        role="dialog" aria-modal="true" aria-labelledby="starJarModalTitle">
+        <div
+            class="w-full max-w-sm bg-evergreen-900 border border-gold-400/45 rounded-3xl p-5 shadow-2xl text-emerald-100 space-y-4">
+            <div class="flex items-center justify-between border-b border-gold-400/20 pb-2.5">
+                <div class="flex items-center gap-2">
+                    <span class="text-lg">⭐</span>
+                    <h3 id="starJarModalTitle" class="text-sm sm:text-base font-bold text-gold-300">
+                        Nice List Star Jar
+                    </h3>
+                </div>
+                <button type="button" id="closeStarJarBtn" aria-label="Close"
+                    class="text-gold-300 hover:text-white text-sm font-bold px-2 py-0.5 rounded-lg cursor-pointer">✕</button>
+            </div>
+
+            <!-- Visual Glowing Star Jar -->
+            <div class="flex flex-col items-center py-2">
+                <!-- Jar Lid -->
+                <div
+                    class="w-28 h-4 rounded-t-xl bg-gradient-to-b from-gold-300 via-gold-500 to-gold-600 border border-amber-900/50 shadow-md">
+                </div>
+                <!-- Jar Neck -->
+                <div class="w-24 h-2 bg-gold-400/25 border-x border-gold-300/40"></div>
+                <!-- Glass Jar Body -->
+                <div
+                    class="relative w-44 min-h-[144px] rounded-3xl bg-gradient-to-b from-evergreen-950/70 via-evergreen-950/90 to-burgundy-950/80 border-2 border-gold-300/45 shadow-inner p-3.5 flex flex-col items-center justify-end overflow-hidden">
+                    <!-- Subtle Glass Reflection -->
+                    <div
+                        class="pointer-events-none absolute top-3 left-3 w-2 h-16 rounded-full bg-white/10"></div>
+                    <!-- Glowing Stars Container -->
+                    <div id="starJarVisualGrid"
+                        class="w-full flex flex-wrap items-center justify-center gap-1.5 content-end min-h-[96px]">
+                        <!-- Stars rendered safely via DOM -->
+                    </div>
+                </div>
+                <p id="starJarTotalLabel" class="mt-3 text-base font-bold text-gold-300"></p>
+                <p id="starJarEncouragement" class="mt-1 text-xs text-emerald-200/85 text-center leading-relaxed px-2">
+                </p>
+            </div>
+
+            <!-- Discreet Parent Reset Stars Action -->
+            <div class="flex items-center justify-between pt-2 border-t border-gold-400/20">
+                <button type="button" id="resetStarsBtn"
+                    class="text-[11px] text-emerald-300/65 hover:text-gold-300 transition px-2 py-1 rounded-lg cursor-pointer">
+                    Reset Stars
+                </button>
+                <button type="button" id="doneStarJarBtn"
+                    class="px-4 py-1.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-evergreen-950 font-bold text-xs shadow cursor-pointer">
+                    Done
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Santa's Letterbox Modal (Keepsake History) -->
+    <div id="letterboxModal"
+        class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
+        role="dialog" aria-modal="true" aria-labelledby="letterboxModalTitle">
+        <div
+            class="w-full max-w-md max-h-[85vh] flex flex-col bg-evergreen-900 border border-gold-400/45 rounded-3xl p-5 shadow-2xl text-emerald-100">
+            <div class="flex items-center justify-between border-b border-gold-400/20 pb-2.5 mb-3 flex-shrink-0">
+                <div class="flex items-center gap-2">
+                    <span class="text-lg">📬</span>
+                    <h3 id="letterboxModalTitle" class="text-sm sm:text-base font-bold text-gold-300">
+                        Santa’s Letterbox
+                    </h3>
+                </div>
+                <button type="button" id="closeLetterboxBtn" aria-label="Close"
+                    class="text-gold-300 hover:text-white text-sm font-bold px-2 py-0.5 rounded-lg cursor-pointer">✕</button>
+            </div>
+
+            <!-- List View -->
+            <div id="letterboxListView" class="flex-grow overflow-y-auto space-y-2.5 pr-1">
+                <!-- Saved letters rendered safely via DOM -->
+            </div>
+
+            <!-- Full Letter Detail View -->
+            <div id="letterboxDetailView" class="hidden flex-grow overflow-y-auto space-y-3 pr-1">
+                <button type="button" id="letterboxBackBtn"
+                    class="inline-flex items-center gap-1.5 text-xs font-semibold text-gold-300 hover:text-white transition cursor-pointer">
+                    <span>←</span>
+                    <span id="letterboxBackLabel">Back to Letterbox</span>
+                </button>
+
+                <div class="parchment-card rounded-2xl p-4 text-stone-800">
+                    <div class="border border-gold-600/35 rounded-xl p-3.5 space-y-3">
+                        <div class="flex items-start justify-between border-b border-gold-600/25 pb-2 gap-2">
+                            <div>
+                                <p id="detailChildName" class="font-bold text-sm text-burgundy-900"></p>
+                                <p id="detailDateText" class="text-[11px] text-stone-600 font-serif italic"></p>
+                            </div>
+                            <span id="detailStarBadge"
+                                class="hidden px-2 py-0.5 rounded-full bg-gold-300/60 border border-gold-600/40 text-amber-950 text-[10px] font-bold">
+                                ⭐ +1
+                            </span>
+                        </div>
+
+                        <div id="detailReportBox"
+                            class="text-xs text-stone-600 bg-amber-900/5 border border-gold-600/20 rounded-lg px-2.5 py-2 italic">
+                        </div>
+
+                        <div id="detailReplyBody" class="font-serif text-sm sm:text-base leading-relaxed text-stone-800 space-y-2.5">
+                        </div>
+
+                        <div class="pt-2 border-t border-gold-600/20 text-right">
+                            <p id="detailSignature" class="font-signature text-2xl text-burgundy-900 select-none">
+                                Santa Claus
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div id="letterboxFooter"
+                class="flex items-center justify-between pt-3 mt-3 border-t border-gold-400/20 flex-shrink-0">
+                <button type="button" id="clearLetterboxBtn"
+                    class="text-[11px] text-emerald-300/65 hover:text-gold-300 transition px-2 py-1 rounded-lg cursor-pointer">
+                    Clear History
+                </button>
+                <button type="button" id="doneLetterboxBtn"
+                    class="px-4 py-1.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-evergreen-950 font-bold text-xs shadow cursor-pointer">
+                    Done
+                </button>
+            </div>
+        </div>
+    </div>
+
     <script>
         // ==========================================
         // 1. GENTLE FALLING SNOW BACKGROUND EFFECT
@@ -514,10 +894,12 @@
                 const now = ctx.currentTime;
                 const notes = type === 'send'
                     ? [1046.50, 1318.51, 1567.98, 2093.00]
-                    : [1318.51, 1567.98, 1975.53, 2093.00, 2637.02];
+                    : type === 'celebrate'
+                        ? [1046.50, 1318.51, 1567.98, 2093.00, 2637.02, 3135.96]
+                        : [1318.51, 1567.98, 1975.53, 2093.00, 2637.02];
 
                 notes.forEach((freq, idx) => {
-                    const startTime = now + idx * 0.085;
+                    const startTime = now + idx * (type === 'celebrate' ? 0.065 : 0.085);
                     const osc = ctx.createOscillator();
                     const gain = ctx.createGain();
                     osc.type = 'sine';
@@ -547,6 +929,52 @@
                     overtone.start(startTime);
                     overtone.stop(startTime + 0.4);
                 });
+            } catch (e) {
+                // Ignore audio errors on restricted devices
+            }
+        }
+
+        let lastTwinkleTime = 0;
+        const TWINKLE_NOTES = [2093.00, 2349.32, 2637.02, 3135.96, 3520.00];
+
+        function playTwinkleChime() {
+            if (isMuted) return;
+            const nowMs = Date.now();
+            if (nowMs - lastTwinkleTime < 90) return;
+            lastTwinkleTime = nowMs;
+            try {
+                const ctx = getAudioContext();
+                if (!ctx) return;
+
+                const now = ctx.currentTime;
+                const freq = TWINKLE_NOTES[Math.floor(Math.random() * TWINKLE_NOTES.length)];
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, now);
+
+                const bell = ctx.createOscillator();
+                const bellGain = ctx.createGain();
+                bell.type = 'triangle';
+                bell.frequency.setValueAtTime(freq * 1.5, now);
+
+                gain.gain.setValueAtTime(0.0001, now);
+                gain.gain.exponentialRampToValueAtTime(0.055, now + 0.012);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.36);
+
+                bellGain.gain.setValueAtTime(0.0001, now);
+                bellGain.gain.exponentialRampToValueAtTime(0.018, now + 0.01);
+                bellGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                bell.connect(bellGain);
+                bellGain.connect(ctx.destination);
+
+                osc.start(now);
+                osc.stop(now + 0.38);
+                bell.start(now);
+                bell.stop(now + 0.24);
             } catch (e) {
                 // Ignore audio errors on restricted devices
             }
@@ -596,7 +1024,39 @@
                     { label: "Shared & was kind 💖", text: "Was very kind and shared nicely today!" },
                     { label: "Having trouble listening 😅", text: "Having a little trouble listening right now." },
                     { label: "Tough time at bedtime/meals 🌙", text: "Having a tough time listening during meals/bedtime." }
-                ]
+                ],
+                miniMissionLabel: "Santa’s 5-Min Mini-Missions (Tap to add)",
+                missionChips: [
+                    { label: "🪥 Brush teeth", text: "Please give a fun 5-minute North Pole mini-mission to brush teeth sparkling clean!" },
+                    { label: "🧸 Clean up toys", text: "Please give a playful 5-minute elf mini-mission to clean up toys!" },
+                    { label: "🌙 Pajamas & bedtime", text: "Please give a cozy 5-minute reindeer mini-mission to put on pajamas and get ready for bed!" },
+                    { label: "🥦 Eat veggies", text: "Please give a magical 5-minute Santa mini-mission to try eating veggies!" }
+                ],
+                waitingTapHint: "✨ Tap anywhere to send magic sparkles to Santa’s sleigh!",
+                envelopeFromBadge: "Official North Pole Mail",
+                envelopeHeadline: "A Letter from Santa Arrived!",
+                envelopeToPrefix: "For: ",
+                envelopeTapPrompt: "✨ Tap the seal to open!",
+                letterStarEarned: "+1 Nice List Star Earned!",
+                starJarBtnLabel: "Nice List Stars",
+                letterboxBtnLabel: "Letterbox",
+                starJarModalTitle: "Nice List Star Jar",
+                starJarEmpty: "No stars in the jar yet! Send Santa a note about being kind or helpful to earn glowing stars.",
+                starJarCountSingular: "1 Nice List Star",
+                starJarCountPlural: "{n} Nice List Stars",
+                starJarEncouragementHasStars: "Your jar is glowing brightly at the North Pole! Keep shining with kindness!",
+                starJarReset: "Reset Stars",
+                starJarResetConfirm: "Tap again to reset",
+                modalDone: "Done",
+                letterboxModalTitle: "Santa’s Letterbox",
+                letterboxEmpty: "No saved letters yet! Once Santa writes back, your keepsake letters will appear here.",
+                letterboxBack: "Back to Letterbox",
+                letterboxClear: "Clear History",
+                letterboxClearConfirm: "Tap again to clear",
+                letterboxNotePrefix: "Sent to Santa: ",
+                toneCelebrate: "✨ Celebrate",
+                toneGentle: "🌙 Gentle",
+                toneCheckin: "✉️ Check-In"
             },
             ja: {
                 soundOn: "おと あり",
@@ -638,7 +1098,39 @@
                     { label: "やさしく なかよく できた 💖", text: "とっても やさしく、なかよく すごせたよ！" },
                     { label: "ちょっと おはなしを じょうずに きけない 😅", text: "いま ちょっと おはなしを じょうじに きけなくなっているよ。" },
                     { label: "ごはん・ねんね がんばりちゅう 🌙", text: "ごはんや ねんねの じかんに なかなか じゅんびが できないよ。" }
-                ]
+                ],
+                miniMissionLabel: "サンタさんの 5ふん ミッション（タップして ついか）",
+                missionChips: [
+                    { label: "🪥 はみがき", text: "ピカピカに はみがきする たのしい 5ふん ミッションを だしてね！" },
+                    { label: "🧸 おかたづけ", text: "おもちゃを かたづける こびとさんの たのしい 5ふん ミッションを だしてね！" },
+                    { label: "🌙 パジャマ・ねんね", text: "パジャマに きがえて ねんねの じゅんびをする 5ふん ミッションを だしてね！" },
+                    { label: "🥦 おやさい", text: "おやさいを たべる まほうの 5ふん ミッションを だしてね！" }
+                ],
+                waitingTapHint: "✨ がめんを タップして サンタさんの そりに キラキラを おくろう！",
+                envelopeFromBadge: "ほっきょく こうしき ゆうびん",
+                envelopeHeadline: "サンタさんから おてがみが とどいたよ！",
+                envelopeToPrefix: "あてさき：",
+                envelopeTapPrompt: "✨ きんいろの スタンプを タップして あけてね！",
+                letterStarEarned: "いいこスター +1 ゲット！",
+                starJarBtnLabel: "いいこスター",
+                letterboxBtnLabel: "おてがみばこ",
+                starJarModalTitle: "いいこスターの キラキラびん",
+                starJarEmpty: "まだ スターが はいっていないよ！いいこや やさしい ことを サンタさんに おしえて スターを あつめよう。",
+                starJarCountSingular: "いいこスター 1こ",
+                starJarCountPlural: "いいこスター {n}こ",
+                starJarEncouragementHasStars: "ほっきょくで キラキラ かがやいているよ！これからも やさしく がんばろうね！",
+                starJarReset: "スターを リセット",
+                starJarResetConfirm: "もういちど タップで リセット",
+                modalDone: "とじる",
+                letterboxModalTitle: "サンタさんの おてがみばこ",
+                letterboxEmpty: "まだ おてがみは ないよ！サンタさんから おへんじが とどくと、ここに たまっていくよ。",
+                letterboxBack: "おてがみばこに もどる",
+                letterboxClear: "りれきを けす",
+                letterboxClearConfirm: "もういちど タップで けす",
+                letterboxNotePrefix: "おくった メッセージ：",
+                toneCelebrate: "✨ おいわい",
+                toneGentle: "🌙 やさしく",
+                toneCheckin: "✉️ おたより"
             }
         };
 
@@ -646,10 +1138,83 @@
         let savedChildName = localStorage.getItem('npd_child_name') || '';
         let isEditingName = !savedChildName;
 
+        const STAR_COUNT_KEY = 'npd_star_count';
+        const LETTER_HISTORY_KEY = 'npd_letter_history';
+        const MAX_LETTER_HISTORY = 50;
+
+        function prefersReducedMotion() {
+            return Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        }
+
+        function loadStarCount() {
+            try {
+                const raw = parseInt(localStorage.getItem(STAR_COUNT_KEY) || '0', 10);
+                return Number.isFinite(raw) && raw >= 0 ? raw : 0;
+            } catch (e) {
+                return 0;
+            }
+        }
+
+        function saveStarCount(count) {
+            const safeCount = Math.max(0, Math.floor(Number(count) || 0));
+            try {
+                localStorage.setItem(STAR_COUNT_KEY, String(safeCount));
+            } catch (e) {
+                // Ignore storage quota errors
+            }
+            return safeCount;
+        }
+
+        function loadLetterHistory() {
+            try {
+                const raw = localStorage.getItem(LETTER_HISTORY_KEY);
+                if (!raw) return [];
+                const parsed = JSON.parse(raw);
+                if (!Array.isArray(parsed)) return [];
+                return parsed.filter(item => item && typeof item === 'object' && typeof item.reply === 'string');
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveLetterHistoryEntry(entry) {
+            const history = loadLetterHistory();
+            history.unshift(entry);
+            const trimmed = history.slice(0, MAX_LETTER_HISTORY);
+            try {
+                localStorage.setItem(LETTER_HISTORY_KEY, JSON.stringify(trimmed));
+            } catch (e) {
+                // Ignore storage quota errors
+            }
+            return trimmed;
+        }
+
+        function clearLetterHistory() {
+            try {
+                localStorage.removeItem(LETTER_HISTORY_KEY);
+            } catch (e) {
+                // Ignore storage errors
+            }
+        }
+
+        function formatChildGreetingName(name, lang) {
+            if (!name) return '';
+            if (lang === 'ja') {
+                return /[ちゃんくんさん]$/.test(name) ? name : `${name}ちゃん`;
+            }
+            return name;
+        }
+
         // DOM Elements
         const messengerPanel = document.getElementById('messengerPanel');
         const transmissionPanel = document.getElementById('transmissionPanel');
+        const sealedEnvelopePanel = document.getElementById('sealedEnvelopePanel');
+        const sealedEnvelopeCard = document.getElementById('sealedEnvelopeCard');
+        const breakSealBtn = document.getElementById('breakSealBtn');
+        const sealSparkleLayer = document.getElementById('sealSparkleLayer');
+        const envelopeRecipientLine = document.getElementById('envelopeRecipientLine');
         const letterPanel = document.getElementById('letterPanel');
+        const letterStarEarnedBanner = document.getElementById('letterStarEarnedBanner');
         const santaForm = document.getElementById('santaForm');
         const childNameInput = document.getElementById('childName');
         const childNameFieldWrapper = document.getElementById('childNameFieldWrapper');
@@ -658,10 +1223,47 @@
         const editChildBtn = document.getElementById('editChildBtn');
         const behaviorDetailsInput = document.getElementById('behaviorDetails');
         const presetContainer = document.getElementById('presetContainer');
+        const missionContainer = document.getElementById('missionContainer');
         const resetBtn = document.getElementById('resetBtn');
         const soundToggleBtn = document.getElementById('soundToggleBtn');
         const langEnBtn = document.getElementById('langEnBtn');
         const langJaBtn = document.getElementById('langJaBtn');
+
+        // Interactive Waiting Screen Elements
+        const tapSparkleLayer = document.getElementById('tapSparkleLayer');
+        const sparkleTapCountEl = document.getElementById('sparkleTapCount');
+        const sleighProgressFill = document.getElementById('sleighProgressFill');
+        const sleighProgressIcon = document.getElementById('sleighProgressIcon');
+
+        // Star Jar & Letterbox Elements
+        const starJarBtn = document.getElementById('starJarBtn');
+        const starCountBadge = document.getElementById('starCountBadge');
+        const starJarModal = document.getElementById('starJarModal');
+        const closeStarJarBtn = document.getElementById('closeStarJarBtn');
+        const doneStarJarBtn = document.getElementById('doneStarJarBtn');
+        const resetStarsBtn = document.getElementById('resetStarsBtn');
+        const starJarVisualGrid = document.getElementById('starJarVisualGrid');
+        const starJarTotalLabel = document.getElementById('starJarTotalLabel');
+        const starJarEncouragement = document.getElementById('starJarEncouragement');
+
+        const letterboxBtn = document.getElementById('letterboxBtn');
+        const letterboxCountBadge = document.getElementById('letterboxCountBadge');
+        const letterboxModal = document.getElementById('letterboxModal');
+        const closeLetterboxBtn = document.getElementById('closeLetterboxBtn');
+        const doneLetterboxBtn = document.getElementById('doneLetterboxBtn');
+        const clearLetterboxBtn = document.getElementById('clearLetterboxBtn');
+        const letterboxListView = document.getElementById('letterboxListView');
+        const letterboxDetailView = document.getElementById('letterboxDetailView');
+        const letterboxBackBtn = document.getElementById('letterboxBackBtn');
+
+        // Runtime UI State
+        let sparkleTapCount = 0;
+        let currentSleighPercent = 14;
+        let pendingRevealData = null;
+        let isBreakingSeal = false;
+        let activeLetterboxEntry = null;
+        let confirmResetStarsPending = false;
+        let confirmClearHistoryPending = false;
 
         function showNotification(message) {
             const box = document.getElementById('notificationBox');
@@ -695,7 +1297,7 @@
                 childNameFieldWrapper.classList.add('hidden');
                 savedChildBadge.classList.remove('hidden');
                 savedChildBadge.classList.add('inline-flex');
-                savedChildDisplay.textContent = currentLang === 'ja' ? `${savedChildName}ちゃん` : savedChildName;
+                savedChildDisplay.textContent = formatChildGreetingName(savedChildName, currentLang);
             } else {
                 childNameFieldWrapper.classList.remove('hidden');
                 savedChildBadge.classList.add('hidden');
@@ -712,26 +1314,520 @@
             childNameInput.focus();
         });
 
+        function appendChipText(text) {
+            const currentVal = behaviorDetailsInput.value.trim();
+            if (!currentVal) {
+                behaviorDetailsInput.value = text;
+            } else if (!currentVal.includes(text)) {
+                behaviorDetailsInput.value = `${currentVal} ${text}`;
+            }
+            behaviorDetailsInput.focus();
+        }
+
         function renderChips() {
             const t = I18N[currentLang];
-            presetContainer.innerHTML = '';
+            presetContainer.replaceChildren();
             t.chips.forEach(chip => {
                 const btn = document.createElement('button');
                 btn.type = 'button';
                 btn.className = 'text-left px-3 py-2.5 rounded-2xl text-xs font-semibold bg-evergreen-800/90 hover:bg-emerald-800 text-emerald-100 border border-gold-400/25 shadow-sm transition active:scale-95 cursor-pointer leading-snug';
                 btn.textContent = chip.label;
-                btn.addEventListener('click', () => {
-                    const currentVal = behaviorDetailsInput.value.trim();
-                    if (!currentVal) {
-                        behaviorDetailsInput.value = chip.text;
-                    } else if (!currentVal.includes(chip.text)) {
-                        behaviorDetailsInput.value = `${currentVal} ${chip.text}`;
-                    }
-                    behaviorDetailsInput.focus();
-                });
+                btn.addEventListener('click', () => appendChipText(chip.text));
                 presetContainer.appendChild(btn);
             });
         }
+
+        function renderMissionChips() {
+            const t = I18N[currentLang];
+            missionContainer.replaceChildren();
+            t.missionChips.forEach(chip => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'text-left px-3 py-2 rounded-2xl text-xs font-semibold bg-burgundy-900/70 hover:bg-burgundy-800/90 text-gold-200 border border-gold-400/30 shadow-sm transition active:scale-95 cursor-pointer leading-snug';
+                btn.textContent = chip.label;
+                btn.addEventListener('click', () => appendChipText(chip.text));
+                missionContainer.appendChild(btn);
+            });
+        }
+
+        // ==========================================
+        // 3B. NICE LIST STAR JAR & LETTERBOX UI
+        // ==========================================
+        function renderStarJarBadge(animate = false) {
+            const count = loadStarCount();
+            starCountBadge.textContent = String(count);
+            if (animate && !prefersReducedMotion()) {
+                starJarBtn.classList.remove('badge-pop');
+                void starJarBtn.offsetWidth;
+                starJarBtn.classList.add('badge-pop');
+            }
+        }
+
+        function renderStarJarModalContent() {
+            const t = I18N[currentLang];
+            const count = loadStarCount();
+            starJarVisualGrid.replaceChildren();
+
+            if (count === 0) {
+                const emptyStar = document.createElement('span');
+                emptyStar.className = 'text-3xl opacity-25 select-none';
+                emptyStar.textContent = '⭐';
+                starJarVisualGrid.appendChild(emptyStar);
+                starJarTotalLabel.textContent = t.starJarCountPlural.replace('{n}', '0');
+                starJarEncouragement.textContent = t.starJarEmpty;
+            } else {
+                const displayCount = Math.min(count, 24);
+                for (let i = 0; i < displayCount; i++) {
+                    const starEl = document.createElement('span');
+                    starEl.className = 'text-lg sm:text-xl leading-none star-jar-twinkle select-none';
+                    starEl.style.animationDelay = `${(i % 6) * 0.35}s`;
+                    starEl.textContent = i % 5 === 0 ? '🌟' : '⭐';
+                    starJarVisualGrid.appendChild(starEl);
+                }
+                if (count > 24) {
+                    const extra = document.createElement('span');
+                    extra.className = 'text-xs font-bold text-gold-300 px-1.5 py-0.5 rounded-full bg-gold-500/20 border border-gold-400/30';
+                    extra.textContent = `+${count - 24}`;
+                    starJarVisualGrid.appendChild(extra);
+                }
+                starJarTotalLabel.textContent = count === 1
+                    ? t.starJarCountSingular
+                    : t.starJarCountPlural.replace('{n}', String(count));
+                starJarEncouragement.textContent = t.starJarEncouragementHasStars;
+            }
+
+            resetStarsBtn.textContent = confirmResetStarsPending ? t.starJarResetConfirm : t.starJarReset;
+            resetStarsBtn.classList.toggle('hidden', count === 0);
+        }
+
+        function openStarJarModal() {
+            confirmResetStarsPending = false;
+            renderStarJarModalContent();
+            starJarModal.classList.remove('hidden');
+        }
+
+        function closeStarJarModal() {
+            confirmResetStarsPending = false;
+            starJarModal.classList.add('hidden');
+        }
+
+        starJarBtn.addEventListener('click', openStarJarModal);
+        closeStarJarBtn.addEventListener('click', closeStarJarModal);
+        doneStarJarBtn.addEventListener('click', closeStarJarModal);
+        starJarModal.addEventListener('click', (e) => {
+            if (e.target === starJarModal) closeStarJarModal();
+        });
+
+        resetStarsBtn.addEventListener('click', () => {
+            if (!confirmResetStarsPending) {
+                confirmResetStarsPending = true;
+                renderStarJarModalContent();
+                return;
+            }
+            saveStarCount(0);
+            confirmResetStarsPending = false;
+            renderStarJarBadge();
+            renderStarJarModalContent();
+        });
+
+        function renderLetterboxBadge() {
+            const history = loadLetterHistory();
+            if (history.length > 0) {
+                letterboxCountBadge.textContent = String(history.length);
+                letterboxCountBadge.classList.remove('hidden');
+            } else {
+                letterboxCountBadge.classList.add('hidden');
+            }
+        }
+
+        function getToneBadgeText(tone, t) {
+            if (tone === 'celebrate') return t.toneCelebrate;
+            if (tone === 'gentle') return t.toneGentle;
+            return t.toneCheckin;
+        }
+
+        function renderLetterboxList() {
+            const t = I18N[currentLang];
+            const history = loadLetterHistory();
+            letterboxListView.replaceChildren();
+
+            if (history.length === 0) {
+                const emptyBox = document.createElement('div');
+                emptyBox.className = 'py-10 px-4 text-center space-y-2';
+                const icon = document.createElement('p');
+                icon.className = 'text-3xl opacity-60';
+                icon.textContent = '📭';
+                const msg = document.createElement('p');
+                msg.className = 'text-xs sm:text-sm text-emerald-200/80 leading-relaxed';
+                msg.textContent = t.letterboxEmpty;
+                emptyBox.appendChild(icon);
+                emptyBox.appendChild(msg);
+                letterboxListView.appendChild(emptyBox);
+            } else {
+                history.forEach(entry => {
+                    const cardBtn = document.createElement('button');
+                    cardBtn.type = 'button';
+                    cardBtn.className = 'w-full text-left p-3.5 rounded-2xl bg-evergreen-950/80 hover:bg-evergreen-800/90 border border-gold-400/25 hover:border-gold-400/50 transition space-y-1.5 cursor-pointer active:scale-[0.99]';
+
+                    const topRow = document.createElement('div');
+                    topRow.className = 'flex items-center justify-between gap-2';
+
+                    const nameDate = document.createElement('div');
+                    nameDate.className = 'flex items-center gap-2 min-w-0';
+
+                    const nameEl = document.createElement('span');
+                    nameEl.className = 'text-xs sm:text-sm font-bold text-gold-300 truncate';
+                    nameEl.textContent = formatChildGreetingName(entry.childName || '', entry.lang || currentLang);
+
+                    const dateEl = document.createElement('span');
+                    dateEl.className = 'text-[11px] text-emerald-200/70 flex-shrink-0';
+                    dateEl.textContent = entry.dateText || '';
+
+                    nameDate.appendChild(nameEl);
+                    nameDate.appendChild(dateEl);
+
+                    const badges = document.createElement('div');
+                    badges.className = 'flex items-center gap-1 flex-shrink-0';
+
+                    const toneBadge = document.createElement('span');
+                    toneBadge.className = 'px-2 py-0.5 rounded-full bg-evergreen-800/90 border border-gold-400/25 text-[10px] font-semibold text-emerald-100';
+                    toneBadge.textContent = getToneBadgeText(entry.tone, t);
+                    badges.appendChild(toneBadge);
+
+                    if (entry.awardStar) {
+                        const starPill = document.createElement('span');
+                        starPill.className = 'px-1.5 py-0.5 rounded-full bg-gold-500/20 border border-gold-400/40 text-[10px] font-bold text-gold-300';
+                        starPill.textContent = '⭐';
+                        badges.appendChild(starPill);
+                    }
+
+                    topRow.appendChild(nameDate);
+                    topRow.appendChild(badges);
+
+                    const previewEl = document.createElement('p');
+                    previewEl.className = 'text-xs text-emerald-100/80 line-clamp-2 leading-relaxed';
+                    const cleanPreview = String(entry.reply || '').replace(/\s+/g, ' ').trim();
+                    previewEl.textContent = cleanPreview.length > 110 ? `${cleanPreview.slice(0, 110)}…` : cleanPreview;
+
+                    cardBtn.appendChild(topRow);
+                    cardBtn.appendChild(previewEl);
+                    cardBtn.addEventListener('click', () => openLetterboxDetail(entry));
+                    letterboxListView.appendChild(cardBtn);
+                });
+            }
+
+            clearLetterboxBtn.textContent = confirmClearHistoryPending ? t.letterboxClearConfirm : t.letterboxClear;
+            clearLetterboxBtn.classList.toggle('hidden', history.length === 0 || Boolean(activeLetterboxEntry));
+        }
+
+        function openLetterboxDetail(entry) {
+            const t = I18N[currentLang];
+            activeLetterboxEntry = entry;
+            letterboxListView.classList.add('hidden');
+            letterboxDetailView.classList.remove('hidden');
+            clearLetterboxBtn.classList.add('hidden');
+
+            document.getElementById('detailChildName').textContent = formatChildGreetingName(entry.childName || '', entry.lang || currentLang);
+            document.getElementById('detailDateText').textContent = entry.dateText || '';
+
+            const detailStarBadge = document.getElementById('detailStarBadge');
+            detailStarBadge.classList.toggle('hidden', !entry.awardStar);
+
+            const detailReportBox = document.getElementById('detailReportBox');
+            if (entry.report) {
+                detailReportBox.textContent = `${t.letterboxNotePrefix}${entry.report}`;
+                detailReportBox.classList.remove('hidden');
+            } else {
+                detailReportBox.classList.add('hidden');
+            }
+
+            const detailReplyBody = document.getElementById('detailReplyBody');
+            detailReplyBody.replaceChildren();
+            const paragraphs = String(entry.reply || '').split(/\n+/).filter(p => p.trim().length > 0);
+            paragraphs.forEach(para => {
+                const pEl = document.createElement('p');
+                pEl.textContent = para.trim();
+                detailReplyBody.appendChild(pEl);
+            });
+
+            const detailSig = document.getElementById('detailSignature');
+            const entryLang = entry.lang === 'ja' ? 'ja' : 'en';
+            detailSig.textContent = I18N[entryLang].letterSignature;
+            if (entryLang === 'ja') {
+                detailSig.classList.remove('font-signature', 'text-2xl');
+                detailSig.classList.add('font-jpRounded', 'text-lg', 'font-bold');
+            } else {
+                detailSig.classList.remove('font-jpRounded', 'text-lg', 'font-bold');
+                detailSig.classList.add('font-signature', 'text-2xl');
+            }
+        }
+
+        function showLetterboxListView() {
+            activeLetterboxEntry = null;
+            letterboxDetailView.classList.add('hidden');
+            letterboxListView.classList.remove('hidden');
+            renderLetterboxList();
+        }
+
+        function openLetterboxModal() {
+            confirmClearHistoryPending = false;
+            showLetterboxListView();
+            letterboxModal.classList.remove('hidden');
+        }
+
+        function closeLetterboxModal() {
+            confirmClearHistoryPending = false;
+            activeLetterboxEntry = null;
+            letterboxModal.classList.add('hidden');
+        }
+
+        letterboxBtn.addEventListener('click', openLetterboxModal);
+        closeLetterboxBtn.addEventListener('click', closeLetterboxModal);
+        doneLetterboxBtn.addEventListener('click', closeLetterboxModal);
+        letterboxBackBtn.addEventListener('click', showLetterboxListView);
+        letterboxModal.addEventListener('click', (e) => {
+            if (e.target === letterboxModal) closeLetterboxModal();
+        });
+
+        clearLetterboxBtn.addEventListener('click', () => {
+            if (!confirmClearHistoryPending) {
+                confirmClearHistoryPending = true;
+                renderLetterboxList();
+                return;
+            }
+            clearLetterHistory();
+            confirmClearHistoryPending = false;
+            renderLetterboxBadge();
+            renderLetterboxList();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                if (!starJarModal.classList.contains('hidden')) closeStarJarModal();
+                if (!letterboxModal.classList.contains('hidden')) closeLetterboxModal();
+                if (!apiKeyModal.classList.contains('hidden')) apiKeyModal.classList.add('hidden');
+            }
+        });
+
+        // ==========================================
+        // 3C. INTERACTIVE WAITING SCREEN SPARKLES & SLEIGH
+        // ==========================================
+        const WAITING_SPARKLE_GLYPHS = ['✨', '⭐', '❄️', '✦', '🌟'];
+
+        function setSleighProgress(percent) {
+            currentSleighPercent = Math.max(8, Math.min(96, percent));
+            sleighProgressFill.style.width = `${currentSleighPercent}%`;
+            sleighProgressIcon.style.left = `${currentSleighPercent}%`;
+        }
+
+        function spawnSparklesAt(container, x, y, count = 5) {
+            const reduced = prefersReducedMotion();
+            const particleCount = reduced ? 1 : count;
+            for (let i = 0; i < particleCount; i++) {
+                const el = document.createElement('span');
+                el.className = 'tap-sparkle';
+                el.textContent = WAITING_SPARKLE_GLYPHS[Math.floor(Math.random() * WAITING_SPARKLE_GLYPHS.length)];
+                el.style.left = `${x}px`;
+                el.style.top = `${y}px`;
+                el.style.fontSize = `${14 + Math.floor(Math.random() * 12)}px`;
+                const angle = (Math.PI * 2 * i) / particleCount + (Math.random() - 0.5) * 0.6;
+                const dist = reduced ? 0 : 28 + Math.random() * 34;
+                el.style.setProperty('--dx', `${Math.round(Math.cos(angle) * dist)}px`);
+                el.style.setProperty('--dy', `${Math.round(Math.sin(angle) * dist - 18)}px`);
+                container.appendChild(el);
+                setTimeout(() => {
+                    if (el.parentNode) el.parentNode.removeChild(el);
+                }, reduced ? 400 : 820);
+            }
+        }
+
+        transmissionPanel.addEventListener('pointerdown', (e) => {
+            if (transmissionPanel.classList.contains('hidden')) return;
+            const rect = transmissionPanel.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            sparkleTapCount += 1;
+            sparkleTapCountEl.textContent = String(sparkleTapCount);
+            spawnSparklesAt(tapSparkleLayer, x, y, 5);
+            playTwinkleChime();
+        });
+
+        // ==========================================
+        // 3D. CELEBRATION GOLDEN STAR CONFETTI CANVAS
+        // ==========================================
+        const confettiCanvas = document.getElementById('confettiCanvas');
+        const confettiCtx = confettiCanvas.getContext('2d');
+        let confettiParticles = [];
+        let confettiAnimId = null;
+
+        function drawMiniStar(ctx2d, cx, cy, spikes, outerRadius, innerRadius) {
+            let rot = (Math.PI / 2) * 3;
+            const step = Math.PI / spikes;
+            ctx2d.beginPath();
+            ctx2d.moveTo(cx, cy - outerRadius);
+            for (let i = 0; i < spikes; i++) {
+                ctx2d.lineTo(cx + Math.cos(rot) * outerRadius, cy + Math.sin(rot) * outerRadius);
+                rot += step;
+                ctx2d.lineTo(cx + Math.cos(rot) * innerRadius, cy + Math.sin(rot) * innerRadius);
+                rot += step;
+            }
+            ctx2d.lineTo(cx, cy - outerRadius);
+            ctx2d.closePath();
+            ctx2d.fill();
+        }
+
+        function animateConfetti() {
+            confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            confettiParticles = confettiParticles.filter(p => p.life > 0 && p.y < confettiCanvas.height + 30);
+
+            for (const p of confettiParticles) {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += p.gravity;
+                p.vx *= 0.99;
+                p.rotation += p.rotSpeed;
+                p.life -= p.decay;
+
+                confettiCtx.save();
+                confettiCtx.globalAlpha = Math.max(0, Math.min(1, p.life));
+                confettiCtx.translate(p.x, p.y);
+                confettiCtx.rotate(p.rotation);
+                confettiCtx.fillStyle = p.color;
+
+                if (p.shape === 'star') {
+                    drawMiniStar(confettiCtx, 0, 0, 5, p.size, p.size * 0.45);
+                } else {
+                    confettiCtx.beginPath();
+                    confettiCtx.arc(0, 0, p.size * 0.5, 0, Math.PI * 2);
+                    confettiCtx.fill();
+                }
+                confettiCtx.restore();
+            }
+
+            if (confettiParticles.length > 0) {
+                confettiAnimId = requestAnimationFrame(animateConfetti);
+            } else {
+                confettiAnimId = null;
+                confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+                confettiCanvas.classList.add('hidden');
+            }
+        }
+
+        function launchCelebrationConfetti() {
+            if (prefersReducedMotion()) return;
+            confettiCanvas.width = window.innerWidth;
+            confettiCanvas.height = window.innerHeight;
+            confettiCanvas.classList.remove('hidden');
+
+            const colors = ['#fae19d', '#f2c968', '#d4a338', '#fff7db', '#6ee7b7', '#fca5a5'];
+            const originX = confettiCanvas.width / 2;
+            const originY = Math.min(confettiCanvas.height * 0.38, 300);
+
+            confettiParticles = [];
+            for (let i = 0; i < 64; i++) {
+                const angle = -Math.PI / 2 + (Math.random() - 0.5) * 2.1;
+                const speed = 3.2 + Math.random() * 6.5;
+                confettiParticles.push({
+                    x: originX + (Math.random() - 0.5) * 80,
+                    y: originY + (Math.random() - 0.5) * 30,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 1.5,
+                    gravity: 0.14 + Math.random() * 0.06,
+                    size: 4.5 + Math.random() * 5.5,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    shape: i % 3 === 0 ? 'dot' : 'star',
+                    rotation: Math.random() * Math.PI * 2,
+                    rotSpeed: (Math.random() - 0.5) * 0.18,
+                    life: 1,
+                    decay: 0.008 + Math.random() * 0.006
+                });
+            }
+
+            if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+            confettiAnimId = requestAnimationFrame(animateConfetti);
+        }
+
+        // ==========================================
+        // 3E. SEALED ENVELOPE & TAP-TO-BREAK WAX SEAL
+        // ==========================================
+        function renderEnvelopeRecipient() {
+            const t = I18N[currentLang];
+            const name = pendingRevealData ? pendingRevealData.childName : savedChildName;
+            envelopeRecipientLine.textContent = name
+                ? `${t.envelopeToPrefix}${formatChildGreetingName(name, currentLang)}`
+                : '';
+        }
+
+        function showSealedEnvelope(data) {
+            pendingRevealData = data;
+            isBreakingSeal = false;
+            sealedEnvelopeCard.classList.remove('envelope-opening');
+            breakSealBtn.classList.remove('seal-breaking');
+            breakSealBtn.disabled = false;
+            renderEnvelopeRecipient();
+
+            transmissionPanel.classList.add('hidden');
+            letterPanel.classList.add('hidden');
+            sealedEnvelopePanel.classList.remove('hidden');
+            playMagicChime('receive');
+        }
+
+        function revealLetterPanelFromPending() {
+            if (!pendingRevealData) return;
+            const data = pendingRevealData;
+
+            document.getElementById('letterDate').textContent = data.dateText;
+            const replyContainer = document.getElementById('santaReplyContent');
+            replyContainer.replaceChildren();
+
+            const paragraphs = data.reply.split(/\n+/).filter(p => p.trim().length > 0);
+            paragraphs.forEach(para => {
+                const pEl = document.createElement('p');
+                pEl.textContent = para.trim();
+                replyContainer.appendChild(pEl);
+            });
+
+            letterStarEarnedBanner.classList.toggle('hidden', !data.awardStar);
+
+            sealedEnvelopePanel.classList.add('hidden');
+            letterPanel.classList.remove('hidden');
+
+            if (data.tone === 'celebrate') {
+                launchCelebrationConfetti();
+            }
+            if (data.awardStar) {
+                renderStarJarBadge(true);
+            }
+        }
+
+        breakSealBtn.addEventListener('click', () => {
+            if (isBreakingSeal || !pendingRevealData) return;
+            isBreakingSeal = true;
+            breakSealBtn.disabled = true;
+
+            const tone = pendingRevealData.tone;
+            playMagicChime(tone === 'celebrate' ? 'celebrate' : 'receive');
+
+            const sealRect = breakSealBtn.getBoundingClientRect();
+            const layerRect = sealSparkleLayer.getBoundingClientRect();
+            spawnSparklesAt(
+                sealSparkleLayer,
+                sealRect.left - layerRect.left + sealRect.width / 2,
+                sealRect.top - layerRect.top + sealRect.height / 2,
+                8
+            );
+
+            if (prefersReducedMotion()) {
+                revealLetterPanelFromPending();
+                return;
+            }
+
+            breakSealBtn.classList.add('seal-breaking');
+            sealedEnvelopeCard.classList.add('envelope-opening');
+            setTimeout(() => {
+                revealLetterPanelFromPending();
+            }, 460);
+        });
 
         function setLanguage(lang) {
             currentLang = lang;
@@ -743,6 +1839,8 @@
                 langJaBtn.className = 'px-3 py-1 rounded-full text-xs font-jpRounded font-bold transition cursor-pointer text-emerald-200/80 hover:text-white';
                 document.getElementById('appTitle').classList.remove('font-jpRounded');
                 document.getElementById('appTitle').classList.add('font-festive');
+                document.getElementById('envelopeHeadline').classList.remove('font-jpRounded');
+                document.getElementById('envelopeHeadline').classList.add('font-festive');
                 document.getElementById('letterSignature').classList.remove('font-jpRounded', 'text-2xl', 'sm:text-3xl', 'font-bold');
                 document.getElementById('letterSignature').classList.add('font-signature', 'text-3xl', 'sm:text-4xl');
             } else {
@@ -750,6 +1848,8 @@
                 langEnBtn.className = 'px-3 py-1 rounded-full text-xs font-bold transition cursor-pointer text-emerald-200/80 hover:text-white';
                 document.getElementById('appTitle').classList.remove('font-festive');
                 document.getElementById('appTitle').classList.add('font-jpRounded');
+                document.getElementById('envelopeHeadline').classList.remove('font-festive');
+                document.getElementById('envelopeHeadline').classList.add('font-jpRounded');
                 document.getElementById('letterSignature').classList.remove('font-signature', 'text-3xl', 'sm:text-4xl');
                 document.getElementById('letterSignature').classList.add('font-jpRounded', 'text-2xl', 'sm:text-3xl', 'font-bold');
             }
@@ -757,14 +1857,22 @@
             document.getElementById('liveStatusText').textContent = t.liveStatus;
             document.getElementById('appTitle').textContent = t.appTitle;
             document.getElementById('appSubtitle').textContent = t.appSubtitle;
+            document.getElementById('starJarBtnLabel').textContent = t.starJarBtnLabel;
+            document.getElementById('letterboxBtnLabel').textContent = t.letterboxBtnLabel;
             document.getElementById('recipientTitle').textContent = t.recipientTitle;
             document.getElementById('recipientSub').textContent = t.recipientSub;
             document.getElementById('childNameLabel').textContent = t.childNameLabel;
             childNameInput.placeholder = t.childNamePlaceholder;
             document.getElementById('quickChipsLabel').textContent = t.quickChipsLabel;
+            document.getElementById('miniMissionLabel').textContent = t.miniMissionLabel;
             document.getElementById('messageLabel').textContent = t.messageLabel;
             behaviorDetailsInput.placeholder = t.messagePlaceholder;
             document.getElementById('sendBtnText').textContent = t.sendBtnText;
+            document.getElementById('waitingTapHint').textContent = t.waitingTapHint;
+            document.getElementById('envelopeFromBadge').textContent = t.envelopeFromBadge;
+            document.getElementById('envelopeHeadline').textContent = t.envelopeHeadline;
+            document.getElementById('envelopeTapPrompt').textContent = t.envelopeTapPrompt;
+            document.getElementById('letterStarEarnedText').textContent = t.letterStarEarned;
             document.getElementById('letterheadTitle').textContent = t.letterheadTitle;
             document.getElementById('letterheadAddress').textContent = t.letterheadAddress;
             document.getElementById('letterheadBadge').textContent = t.letterheadBadge;
@@ -773,9 +1881,31 @@
             document.getElementById('resetBtnText').textContent = t.resetBtnText;
             document.getElementById('footerText').textContent = t.footerText;
 
+            // Modal labels
+            document.getElementById('starJarModalTitle').textContent = t.starJarModalTitle;
+            document.getElementById('doneStarJarBtn').textContent = t.modalDone;
+            document.getElementById('letterboxModalTitle').textContent = t.letterboxModalTitle;
+            document.getElementById('letterboxBackLabel').textContent = t.letterboxBack;
+            document.getElementById('doneLetterboxBtn').textContent = t.modalDone;
+
             renderSoundUI();
             renderChildNameUI();
             renderChips();
+            renderMissionChips();
+            renderStarJarBadge();
+            renderLetterboxBadge();
+            renderEnvelopeRecipient();
+
+            if (!starJarModal.classList.contains('hidden')) {
+                renderStarJarModalContent();
+            }
+            if (!letterboxModal.classList.contains('hidden')) {
+                if (activeLetterboxEntry) {
+                    openLetterboxDetail(activeLetterboxEntry);
+                } else {
+                    renderLetterboxList();
+                }
+            }
         }
 
         langEnBtn.addEventListener('click', () => setLanguage('en'));
@@ -826,6 +1956,58 @@
             apiKeyModal.classList.add('hidden');
         });
 
+        function buildRecentHistoryPromptSummary(childName) {
+            const history = loadLetterHistory();
+            if (history.length === 0) return '';
+
+            const normalizedName = (childName || '').trim().toLowerCase();
+            const matching = normalizedName
+                ? history.filter(item => (item.childName || '').trim().toLowerCase() === normalizedName)
+                : [];
+            const recent = (matching.length > 0 ? matching : history).slice(0, 5);
+
+            const lines = recent.map(item => {
+                const reportSnippet = String(item.report || '').replace(/\s+/g, ' ').trim().slice(0, 90);
+                const toneLabel = item.tone || 'checkin';
+                const dateLabel = item.dateText || 'Recent';
+                return `- [${dateLabel}] (${toneLabel}): "${reportSnippet}"`;
+            });
+
+            return lines.join('\n');
+        }
+
+        function parseSantaResponse(rawText) {
+            const trimmed = String(rawText || '').trim();
+            const cleaned = trimmed
+                .replace(/^```(?:json)?\s*/i, '')
+                .replace(/\s*```$/i, '')
+                .trim();
+
+            try {
+                const parsed = JSON.parse(cleaned);
+                if (parsed && typeof parsed === 'object' && typeof parsed.letter === 'string' && parsed.letter.trim().length > 0) {
+                    const validTones = ['celebrate', 'gentle', 'checkin'];
+                    const tone = validTones.includes(parsed.tone) ? parsed.tone : 'checkin';
+                    const awardStar = typeof parsed.awardStar === 'boolean'
+                        ? parsed.awardStar
+                        : tone === 'celebrate';
+                    return {
+                        letter: parsed.letter.trim(),
+                        tone,
+                        awardStar
+                    };
+                }
+            } catch (e) {
+                // Fall back to plain text safely
+            }
+
+            return {
+                letter: trimmed,
+                tone: 'checkin',
+                awardStar: false
+            };
+        }
+
         async function fetchSantaReplyFromGemini(childName, behaviorReport, uiLang) {
             const savedKey = localStorage.getItem('npd_gemini_api_key') || '';
             const apiKey = savedKey;
@@ -833,34 +2015,54 @@
 
             const hasJapaneseChars = /[\u3040-\u309F\u30A0-\u30FF\u4E00-\u9FAF]/.test(behaviorReport);
             const targetLanguage = (uiLang === 'ja' || hasJapaneseChars) ? 'Japanese' : 'English';
+            const recentHistorySummary = buildRecentHistoryPromptSummary(childName);
 
             const systemPrompt = `You are Santa Claus (サンタクロース) writing a direct, personal message from your desk at the North Pole to a young child (around 4 to 5 years old).
 
 AUTOMATIC TONE INFERENCE (CRITICAL):
 - Read the report carefully and automatically choose the right warmth and tone without needing any manual setting:
-  1. If the child was misbehaving, throwing a tantrum, or having a hard time listening/eating/sleeping: Respond with warm, gentle, encouraging guidance. NEVER be scary, angry, or harsh, and NEVER say Christmas is canceled. Remind the child that the scout elves let Santa know what happened, that Santa knows they have a big, good heart, and that listening to Mom and Dad right now will keep them shining brightly on the Nice List.
-  2. If the child was helpful, kind, sharing, or listening well: Celebrate enthusiastically! Mention how the reindeer and elves cheered at the workshop and how brightly their name is glowing on the Nice List.
-  3. If the note is a general check-in: Share a cozy workshop update and warmly encourage kindness and good listening.
+  1. If the child was misbehaving, throwing a tantrum, or having a hard time listening/eating/sleeping: Respond with warm, gentle, encouraging guidance (tone: "gentle"). NEVER be scary, angry, or harsh, and NEVER say Christmas is canceled. Remind the child that the scout elves let Santa know what happened, that Santa knows they have a big, good heart, and that listening to Mom and Dad right now will keep them shining brightly on the Nice List.
+  2. If the child was helpful, kind, sharing, or listening well: Celebrate enthusiastically (tone: "celebrate")! Mention how the reindeer and elves cheered at the workshop and how brightly their name is glowing on the Nice List.
+  3. If the note is a general check-in or requests a mini-mission: Share a cozy workshop update and warmly encourage kindness and good listening (tone: "checkin", or "celebrate" if also praising great behavior).
+
+MINI-MISSIONS & MEMORY:
+- If the report asks for a 5-minute mini-mission (like brushing teeth, cleaning up toys, putting on pajamas/bedtime, or eating veggies), weave a fresh, playful, imaginative 5-minute North Pole elf/reindeer mission naturally into Santa's letter.
+- If recent past notes are provided below, you may warmly and naturally reference a recent memory when relevant so it feels like Santa genuinely remembers them, without sounding repetitive or robotic.
 
 LANGUAGE & AGE APPROPRIATENESS:
 - Target Language: ${targetLanguage}.
-- Keep the letter short and engaging for a 4-to-5-year-old child (2 short paragraphs, roughly 60–100 words in English or 110–170 characters in Japanese).
+- Keep the letter short and engaging for a 4-to-5-year-old child (2 short paragraphs separated by \\n\\n, roughly 60–100 words in English or 110–170 characters in Japanese).
 - Do NOT include a sign-off or signature at the very end because the parchment card already displays your official signature below.
 - If writing in English: Start with a warm greeting like "Ho, ho, ho! Hello [Name]," using simple, magical words a parent can read aloud easily.
 - If writing in Japanese:
   * Speak as a warm, kind Japanese-speaking Santa Claus using friendly endings like 「ホッホッホ！」「〜だよ」「〜だね」「〜かな？」「おうえんしているよ」.
   * Address the child warmly as 「${childName}ちゃん」 (unless the name already ends with ちゃん/くん).
-  * Use mostly Hiragana (ひらがな) and Katakana (カタカナ) with only very simple 1st-grade Kanji (like 上手, 毎日, 大好き) or put furigana in parentheses if needed, so a young child learning Japanese at home can recognize characters easily as their parent reads aloud.`;
+  * Use mostly Hiragana (ひらがな) and Katakana (カタカナ) with only very simple 1st-grade Kanji (like 上手, 毎日, 大好き) or put furigana in parentheses if needed, so a young child learning Japanese at home can recognize characters easily as their parent reads aloud.
+
+OUTPUT FORMAT (STRICT JSON):
+Return ONLY a JSON object with this exact shape:
+{
+  "letter": "Santa's 2-paragraph letter text with \\n\\n between paragraphs",
+  "tone": "celebrate" | "gentle" | "checkin",
+  "awardStar": true or false
+}
+- Set "awardStar" to true when celebrating good behavior, kindness, helping, or earned progress; set to false for gentle redirection during tough moments.`;
+
+            const historyBlock = recentHistorySummary
+                ? `\nRecent notes from earlier days (for warm continuity if relevant):\n${recentHistorySummary}\n`
+                : '';
 
             const userQuery = `Child's Name: ${childName}
-Report sent to Santa's Desk: ${behaviorReport}
-
-Write Santa's response now in ${targetLanguage}.`;
+Report sent to Santa's Desk: ${behaviorReport}${historyBlock}
+Write Santa's JSON response now in ${targetLanguage}.`;
 
             const payload = {
                 contents: [{ parts: [{ text: userQuery }] }],
                 systemInstruction: {
                     parts: [{ text: systemPrompt }]
+                },
+                generationConfig: {
+                    responseMimeType: "application/json"
                 }
             };
 
@@ -888,7 +2090,7 @@ Write Santa's response now in ${targetLanguage}.`;
                     const replyText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
 
                     if (replyText && replyText.trim().length > 0) {
-                        return replyText.trim();
+                        return parseSantaResponse(replyText);
                     } else {
                         throw new Error("Empty response from North Pole");
                     }
@@ -946,7 +2148,12 @@ Write Santa's response now in ${targetLanguage}.`;
 
             playMagicChime('send');
 
+            sparkleTapCount = 0;
+            sparkleTapCountEl.textContent = '0';
+            setSleighProgress(14);
+
             messengerPanel.classList.add('hidden');
+            sealedEnvelopePanel.classList.add('hidden');
             letterPanel.classList.add('hidden');
             transmissionPanel.classList.remove('hidden');
 
@@ -962,7 +2169,7 @@ Write Santa's response now in ${targetLanguage}.`;
 
             let authErrorEarly = null;
             const apiPromise = fetchSantaReplyFromGemini(childName, behaviorDetails, currentLang)
-                .then(text => ({ ok: true, text }))
+                .then(data => ({ ok: true, data }))
                 .catch(error => {
                     if (error && error.isAuthError) {
                         authErrorEarly = error;
@@ -974,6 +2181,7 @@ Write Santa's response now in ${targetLanguage}.`;
             try {
                 statusHeadline.textContent = t.step1Title;
                 statusSubtext.textContent = t.step1Sub;
+                setSleighProgress(20);
                 await sleep(randomDuration(TRANSMISSION_TIMING.step1MinMs, TRANSMISSION_TIMING.step1JitterMs));
                 if (authErrorEarly) throw authErrorEarly;
 
@@ -981,6 +2189,7 @@ Write Santa's response now in ${targetLanguage}.`;
                 dot2.className = 'w-3 h-3 rounded-full bg-gold-400 scale-125 transition-all duration-300';
                 statusHeadline.textContent = t.step2Title;
                 statusSubtext.textContent = t.step2Sub;
+                setSleighProgress(42);
                 await sleep(randomDuration(TRANSMISSION_TIMING.step2MinMs, TRANSMISSION_TIMING.step2JitterMs));
                 if (authErrorEarly) throw authErrorEarly;
 
@@ -989,11 +2198,14 @@ Write Santa's response now in ${targetLanguage}.`;
                 statusHeadline.textContent = t.step3Title;
 
                 let writingSubIdx = 0;
+                const writingProgressStops = [56, 68, 80, 88];
                 statusSubtext.textContent = t.step3WritingSubs[writingSubIdx];
+                setSleighProgress(writingProgressStops[writingSubIdx]);
                 writingSubInterval = setInterval(() => {
                     if (writingSubIdx < t.step3WritingSubs.length - 1) {
                         writingSubIdx += 1;
                         statusSubtext.textContent = t.step3WritingSubs[writingSubIdx];
+                        setSleighProgress(writingProgressStops[writingSubIdx] || 88);
                     }
                 }, 8500);
 
@@ -1002,7 +2214,8 @@ Write Santa's response now in ${targetLanguage}.`;
                 if (!apiResult.ok) {
                     throw apiResult.error;
                 }
-                const santaText = apiResult.text;
+                const santaReply = apiResult.data;
+                const santaText = santaReply.letter;
 
                 const baseWritingMs = Math.max(
                     TRANSMISSION_TIMING.writingMinMs,
@@ -1021,23 +2234,31 @@ Write Santa's response now in ${targetLanguage}.`;
                 writingSubInterval = null;
 
                 statusSubtext.textContent = t.step3Sub;
+                setSleighProgress(95);
                 await sleep(randomDuration(TRANSMISSION_TIMING.sealingMinMs, TRANSMISSION_TIMING.sealingJitterMs));
 
-                document.getElementById('letterDate').textContent = getFormattedNorthPoleDate();
+                const dateText = getFormattedNorthPoleDate();
+                const historyEntry = {
+                    id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+                    timestamp: Date.now(),
+                    dateText,
+                    childName,
+                    report: behaviorDetails,
+                    reply: santaText,
+                    tone: santaReply.tone,
+                    awardStar: Boolean(santaReply.awardStar),
+                    lang: currentLang
+                };
 
-                const replyContainer = document.getElementById('santaReplyContent');
-                replyContainer.replaceChildren();
+                saveLetterHistoryEntry(historyEntry);
+                renderLetterboxBadge();
 
-                const paragraphs = santaText.split(/\n+/).filter(p => p.trim().length > 0);
-                paragraphs.forEach(para => {
-                    const pEl = document.createElement('p');
-                    pEl.textContent = para.trim();
-                    replyContainer.appendChild(pEl);
-                });
+                if (historyEntry.awardStar) {
+                    saveStarCount(loadStarCount() + 1);
+                    renderStarJarBadge();
+                }
 
-                playMagicChime('receive');
-                transmissionPanel.classList.add('hidden');
-                letterPanel.classList.remove('hidden');
+                showSealedEnvelope(historyEntry);
 
             } catch (error) {
                 transmissionPanel.classList.add('hidden');
@@ -1058,6 +2279,8 @@ Write Santa's response now in ${targetLanguage}.`;
         resetBtn.addEventListener('click', () => {
             hideNotification();
             behaviorDetailsInput.value = '';
+            pendingRevealData = null;
+            sealedEnvelopePanel.classList.add('hidden');
             letterPanel.classList.add('hidden');
             messengerPanel.classList.remove('hidden');
         });
