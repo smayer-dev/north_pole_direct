@@ -130,10 +130,12 @@
                 opacity: 1;
                 transform: translate(-50%, -50%) scale(0.4) rotate(0deg);
             }
+
             35% {
                 opacity: 1;
                 transform: translate(calc(-50% + var(--dx, 0px) * 0.55), calc(-50% + var(--dy, -24px) * 0.55)) scale(1.15) rotate(22deg);
             }
+
             100% {
                 opacity: 0;
                 transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, -52px))) scale(0.75) rotate(48deg);
@@ -159,7 +161,9 @@
         }
 
         @keyframes sealGlowPulse {
-            0%, 100% {
+
+            0%,
+            100% {
                 transform: scale(1);
                 box-shadow:
                     0 0 0 0 rgba(242, 201, 104, 0.55),
@@ -167,6 +171,7 @@
                     inset 0 2px 4px rgba(255, 255, 255, 0.65),
                     inset 0 -3px 6px rgba(102, 66, 6, 0.6);
             }
+
             50% {
                 transform: scale(1.07);
                 box-shadow:
@@ -186,10 +191,12 @@
                 transform: scale(1) rotate(0deg);
                 opacity: 1;
             }
+
             45% {
                 transform: scale(1.25) rotate(-12deg);
                 opacity: 0.9;
             }
+
             100% {
                 transform: scale(1.65) rotate(18deg);
                 opacity: 0;
@@ -205,6 +212,7 @@
                 opacity: 1;
                 transform: scale(1) translateY(0);
             }
+
             100% {
                 opacity: 0;
                 transform: scale(1.04) translateY(-10px);
@@ -217,10 +225,13 @@
 
         /* Star Jar Twinkle & Badge Pop */
         @keyframes starTwinkle {
-            0%, 100% {
+
+            0%,
+            100% {
                 opacity: 0.8;
                 transform: scale(1);
             }
+
             50% {
                 opacity: 1;
                 transform: scale(1.18);
@@ -233,9 +244,19 @@
         }
 
         @keyframes badgeCelebratePop {
-            0%, 100% { transform: scale(1); }
-            40% { transform: scale(1.14); }
-            70% { transform: scale(0.96); }
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            40% {
+                transform: scale(1.14);
+            }
+
+            70% {
+                transform: scale(0.96);
+            }
         }
 
         .badge-pop {
@@ -243,12 +264,14 @@
         }
 
         @media (prefers-reduced-motion: reduce) {
+
             .animate-magic-pulse,
             .wax-seal-interactive,
             .star-jar-twinkle,
             .animate-ping {
                 animation: none !important;
             }
+
             .tap-sparkle {
                 animation-duration: 0.35s;
             }
@@ -507,7 +530,8 @@
                             </span>
                             <span>🎄</span>
                         </div>
-                        <div class="relative h-2.5 rounded-full bg-evergreen-950/90 border border-gold-400/25 overflow-visible">
+                        <div
+                            class="relative h-2.5 rounded-full bg-evergreen-950/90 border border-gold-400/25 overflow-visible">
                             <div id="sleighProgressFill"
                                 class="h-full rounded-full bg-gradient-to-r from-gold-600 via-gold-400 to-gold-300 transition-all duration-700 ease-out"
                                 style="width: 14%;"></div>
@@ -559,7 +583,8 @@
                             Dropped in Santa’s Mailbox!
                         </h2>
                         <p id="delayedConfirmBody" class="text-xs sm:text-sm text-emerald-100/90 leading-relaxed">
-                            Santa is away from his desk right now. He’ll read your note and send a sealed letter to your Letterbox in a couple of minutes!
+                            Santa is away from his desk right now. He’ll read your note and send a sealed letter to your
+                            Letterbox in a couple of minutes!
                         </p>
                     </div>
                     <div
@@ -733,7 +758,8 @@
         <div
             class="w-full max-w-sm max-h-[88vh] overflow-y-auto bg-evergreen-900 border border-gold-400/40 rounded-3xl p-5 shadow-2xl text-emerald-100 space-y-4">
             <div class="flex items-center justify-between border-b border-gold-400/20 pb-2.5">
-                <h3 id="parentSettingsModalTitle" class="text-sm font-bold text-gold-300">Parent Controls &amp; Setup</h3>
+                <h3 id="parentSettingsModalTitle" class="text-sm font-bold text-gold-300">Parent Controls &amp; Setup
+                </h3>
                 <button type="button" id="closeKeyModalBtn" aria-label="Close"
                     class="text-gold-300 hover:text-white text-sm font-bold px-2 py-0.5 rounded-lg cursor-pointer">✕</button>
             </div>
@@ -767,9 +793,11 @@
                     <button type="button" data-delivery-override="auto"
                         class="parent-delivery-btn py-1.5 rounded-xl text-[11px] font-bold transition cursor-pointer">Auto</button>
                     <button type="button" data-delivery-override="live"
-                        class="parent-delivery-btn py-1.5 rounded-xl text-[11px] font-bold transition cursor-pointer">Live (~35s)</button>
+                        class="parent-delivery-btn py-1.5 rounded-xl text-[11px] font-bold transition cursor-pointer">Live
+                        (~35s)</button>
                     <button type="button" data-delivery-override="delayed"
-                        class="parent-delivery-btn py-1.5 rounded-xl text-[11px] font-bold transition cursor-pointer">2–3 min</button>
+                        class="parent-delivery-btn py-1.5 rounded-xl text-[11px] font-bold transition cursor-pointer">2–3
+                        min</button>
                 </div>
                 <p class="text-[11px] text-emerald-200/70 leading-snug">
                     Auto uses Live when Santa is online and 2–3 min Letterbox delivery when Santa is away.
@@ -799,9 +827,11 @@
                     class="w-full px-3.5 py-2.5 rounded-2xl bg-evergreen-950/90 border border-gold-400/30 text-white text-xs placeholder-emerald-400/40 focus:outline-none focus:ring-2 focus:ring-gold-400">
                 <div class="flex items-center justify-end gap-2 pt-1">
                     <button type="button" id="clearApiKeyBtn"
-                        class="px-3 py-2 rounded-xl text-xs text-emerald-300 hover:text-white cursor-pointer">Clear Key</button>
+                        class="px-3 py-2 rounded-xl text-xs text-emerald-300 hover:text-white cursor-pointer">Clear
+                        Key</button>
                     <button type="button" id="saveApiKeyBtn"
-                        class="px-4 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-evergreen-950 font-bold text-xs shadow cursor-pointer">Save Settings</button>
+                        class="px-4 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-evergreen-950 font-bold text-xs shadow cursor-pointer">Save
+                        Settings</button>
                 </div>
             </div>
         </div>
@@ -836,8 +866,7 @@
                 <div
                     class="relative w-44 min-h-[144px] rounded-3xl bg-gradient-to-b from-evergreen-950/70 via-evergreen-950/90 to-burgundy-950/80 border-2 border-gold-300/45 shadow-inner p-3.5 flex flex-col items-center justify-end overflow-hidden">
                     <!-- Subtle Glass Reflection -->
-                    <div
-                        class="pointer-events-none absolute top-3 left-3 w-2 h-16 rounded-full bg-white/10"></div>
+                    <div class="pointer-events-none absolute top-3 left-3 w-2 h-16 rounded-full bg-white/10"></div>
                     <!-- Glowing Stars Container -->
                     <div id="starJarVisualGrid"
                         class="w-full flex flex-wrap items-center justify-center gap-1.5 content-end min-h-[96px]">
@@ -910,7 +939,8 @@
                             class="text-xs text-stone-600 bg-amber-900/5 border border-gold-600/20 rounded-lg px-2.5 py-2 italic">
                         </div>
 
-                        <div id="detailReplyBody" class="font-serif text-sm sm:text-base leading-relaxed text-stone-800 space-y-2.5">
+                        <div id="detailReplyBody"
+                            class="font-serif text-sm sm:text-base leading-relaxed text-stone-800 space-y-2.5">
                         </div>
 
                         <div class="pt-2 border-t border-gold-600/20 text-right">
@@ -1233,7 +1263,7 @@
                 step1Title: "北極（ほっきょく）タワーに つうしんちゅう...",
                 step1Sub: "キャンディケーン アンテナに せつぞくちゅう",
                 step2Title: "サンタさんの つくえに とどいたよ...",
-                step2Sub: "キラキラの いいこリストを ひらいています",
+                step2Sub: "キラキラの いい子リストを ひらいています",
                 step3Title: "サンタさんが おへんじを かいているよ...",
                 step3WritingSubs: [
                     "だんろの まえで おてがみを よんでいるよ...",
@@ -2677,8 +2707,8 @@
 
 AUTOMATIC TONE INFERENCE (CRITICAL):
 - Read the report carefully and automatically choose the right warmth and tone without needing any manual setting:
-  1. If the child was misbehaving, throwing a tantrum, or having a hard time listening/eating/sleeping: Respond with warm, gentle, encouraging guidance (tone: "gentle"). NEVER be scary, angry, or harsh, and NEVER say Christmas is canceled. Remind the child that the scout elves let Santa know what happened, that Santa knows they have a big, good heart, and that listening to Mom and Dad right now will keep them shining brightly on the Nice List.
-  2. If the child was helpful, kind, sharing, or listening well: Celebrate enthusiastically (tone: "celebrate")! Mention how the reindeer and elves cheered at the workshop and how brightly their name is glowing on the Nice List.
+  1. If the child was misbehaving, throwing a tantrum, or having a hard time listening/eating/sleeping: Respond with warm, gentle, encouraging guidance (tone: "gentle"). NEVER be scary, angry, or harsh, and NEVER say Christmas is canceled. Remind the child that the scout elves let Santa know what happened, that Santa knows they have a big, good heart, and gently encourage them to listen to Mom and Dad right now (vary your imagery naturally — e.g., taking a cozy deep breath and trying again, making the scout elves smile, keeping their spot bright on the Nice List, or showing their kind heart).
+  2. If the child was helpful, kind, sharing, or listening well: Celebrate enthusiastically (tone: "celebrate")! Keep Santa's praise fresh and varied across letters — rotate between fun North Pole reactions instead of repeating the same "name is shining/glowing on the Nice List" line every time (e.g., the reindeer doing a happy jingle-bell dance, Rudolph's red nose blinking with joy, the elves ringing the workshop bell or cheering while wrapping toys, Santa adding a sparkling star next to their name on the Nice List, or the sleigh bells jingling extra loud). Mention the Nice List naturally when it fits, not obligatorily in every letter.
   3. If the note is a general check-in or requests a mini-mission: Share a cozy workshop update and warmly encourage kindness and good listening (tone: "checkin", or "celebrate" if also praising great behavior).
 
 MINI-MISSIONS & MEMORY:
@@ -2693,7 +2723,8 @@ LANGUAGE & AGE APPROPRIATENESS:
 - If writing in Japanese:
   * Speak as a warm, kind Japanese-speaking Santa Claus using friendly endings like 「ホッホッホ！」「〜だよ」「〜だね」「〜かな？」「おうえんしているよ」.
   * Address the child warmly as 「${childName}ちゃん」 (unless the name already ends with ちゃん/くん).
-  * Use mostly Hiragana (ひらがな) and Katakana (カタカナ) with only very simple 1st-grade Kanji (like 上手, 毎日, 大好き) or put furigana in parentheses if needed, so a young child learning Japanese at home can recognize characters easily as their parent reads aloud.
+  * Whenever you refer to the "Nice List", ALWAYS translate it as 「いい子リスト」.
+  * STRICT KANJI RULE (VERY IMPORTANT): Write using Hiragana (ひらがな) and Katakana (カタカナ) ONLY — do NOT use any other Kanji except 「子」 in 「いい子リスト」 (「いい子リスト」以外の漢字は絶対に使わないこと). Write all other Japanese words (e.g., こびと, トナカイ, こうぼう, おてつだい, やさしい, じょうず, まいにち, だいすき, おうた, ごはん) in Hiragana or Katakana so a 4-to-5-year-old learning Japanese can recognize characters easily as their parent reads aloud.
 
 OUTPUT FORMAT (STRICT JSON):
 Return ONLY a JSON object with this exact shape:
@@ -2708,9 +2739,13 @@ Return ONLY a JSON object with this exact shape:
                 ? `\nRecent notes from earlier days (for warm continuity if relevant):\n${recentHistorySummary}\n`
                 : '';
 
+            const japaneseReminder = targetLanguage === 'Japanese'
+                ? ' CRITICAL: Write the Japanese "letter" in Hiragana (ひらがな) and Katakana (カタカナ) ONLY — use 「いい子リスト」 for "Nice List", and do not use any other Kanji (「いい子リスト」以外の漢字は使わないこと).'
+                : '';
+
             const userQuery = `Child's Name: ${childName}
 Report sent to Santa's Desk: ${behaviorReport}${historyBlock}
-Write Santa's JSON response now in ${targetLanguage}.`;
+Write Santa's JSON response now in ${targetLanguage}.${japaneseReminder}`;
 
             const payload = {
                 contents: [{ parts: [{ text: userQuery }] }],
@@ -2720,7 +2755,7 @@ Write Santa's JSON response now in ${targetLanguage}.`;
                 generationConfig: {
                     responseMimeType: "application/json",
                     thinkingConfig: {
-                        thinkingLevel: "minimal"
+                        thinkingLevel: "low"
                     }
                 }
             };
